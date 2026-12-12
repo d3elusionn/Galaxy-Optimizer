@@ -18,7 +18,7 @@ La interfaz de esta primera versión está en español. Los perfiles recomiendan
 
 Minimum Android 6.0 (API 23); target API 35. Intended for the Galaxy J2 Prime, J2 Core, A02, A11 and other devices running a compatible Android version. Physical device testing is pending.
 
-On Android 11 and newer, QUERY_ALL_PACKAGES allows the local app manager to list installed packages. No app inventory or diagnostic data is transmitted. The file scanner uses Android's Storage Access Framework; some folders are restricted on newer Android versions.
+On Android 11 and newer, the local app manager lists visible applications, including apps with launcher activities, using Android package visibility rules. No broad package visibility permission is requested. No app inventory or diagnostic data is transmitted. The file scanner uses Android's Storage Access Framework; some folders are restricted on newer Android versions.
 
 ## Download / Descargar
 
