@@ -3,6 +3,28 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.5-beta.3 — 2026-12-12
+
+### English
+
+**Changed**
+- Minimal line icons and transparent icon-first widget; shorter metric labels and rounded translucent RAM action.
+- Select all and clear all in RAM app selection, widget settings and displayed deletable files. Confirmation remains required for deletion.
+- Decimal GB, MB and KB rather than GiB/MiB/KiB.
+- Performance applies background cleanup and own-cache cleanup directly, with results. Optional brightness and screen timeout settings for Performance/Battery life; Balanced restores saved values. System settings require authorization.
+
+- APK signature and minimum SDK checked by CI; downloadable SHA-256 checksum. Installation on J2 Core is not yet verified; debug-signature conflict is possible.
+
+### Español
+
+**Cambios**
+- Iconos lineales minimalistas y widget transparente con menos texto y botón de RAM translúcido.
+- Seleccionar todo y deseleccionar todo en selección de apps, configuración del widget y archivos eliminables visibles. Se conserva la confirmación antes de borrar.
+- Unidades decimales GB, MB y KB.
+- Rendimiento ejecuta limpieza de procesos y caché propia con resultados. Brillo y tiempo de pantalla opcionales en Rendimiento/Autonomía; Equilibrio restaura valores guardados. Requiere autorización para ajustes del sistema.
+
+- Verificación de firma y SDK mínimo en CI, con suma SHA-256 descargable. Instalación física en J2 Core pendiente; posible conflicto de firma de desarrollo.
+
 ## v1.5-beta.2 — 2026-12-12
 
 ### English
