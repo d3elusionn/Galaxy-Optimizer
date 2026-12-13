@@ -41,7 +41,14 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
-## v1.5 Beta 1
+## v1.5 Beta 2
+
+- Visual refresh: fixed bottom navigation with native drawn icons, circular RAM indicator, primary and secondary actions, rounded cards with clearer typography, grouped settings and refined hardware details.
+- Widget typography and spacing refined; existing widget behavior and dimensions retained.
+- Existing language, accent color, cleanup and hardware features preserved, including light/dark themes and profiles.
+- No additional runtime dependencies or permissions. Physical-device testing pending.
+
+## v1.5 Beta 1 (retained features)
 
 - Redesigned Home / Clean / Device / Settings navigation, with direct RAM action.
 - Smaller resizable home widget, with compact battery, temperature and storage summary. Exact size depends on the launcher.
