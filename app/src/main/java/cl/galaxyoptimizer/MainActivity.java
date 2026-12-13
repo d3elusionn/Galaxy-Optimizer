@@ -65,30 +65,61 @@ public final class MainActivity extends Activity {
 
 
 
+
+    private String profileTitle(String id,String label){
+        return id.equals(profile)?label+tr(" · Seleccionado"," · Selected"):label;
+    }
+    private void profileStatus(boolean shortcut){
+        LinearLayout p=card();
+        text(p,tr("Perfil actual","Current profile"),13,MUTED,true);
+        text(p,profileName(),25,ACCENT,true);
+        android.content.SharedPreferences prefs=getPreferences(MODE_PRIVATE);
+        long applied=prefs.getLong("profile_last_run",0);
+        if(applied>0)text(p,tr("Última aplicación: ","Last applied: ")+android.text.format.DateFormat.getDateFormat(this).format(new Date(applied))+" · "+android.text.format.DateFormat.getTimeFormat(this).format(new Date(applied)),12,MUTED,false);
+        else text(p,tr("Selección guardada · sin registro de aplicación","Saved selection · no application record"),12,MUTED,false);
+        space(p,10);
+        text(p,tr("Ajustes actuales del sistema","Current system settings"),14,INK,true);
+        try{
+            int mode=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS_MODE,-1);
+            int brightness=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS,-1);
+            int timeout=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_OFF_TIMEOUT,-1);
+            String brightnessLabel=mode==Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC?tr("Automático","Automatic"):brightness>=0?Math.round(Math.min(255,brightness)*100f/255)+"%":tr("No disponible","Unavailable");
+            text(p,tr("Brillo: ","Brightness: ")+brightnessLabel,13,MUTED,false);
+            text(p,tr("Apagado de pantalla: ","Screen timeout: ")+(timeout>=0?(timeout/1000)+" s":tr("No disponible","Unavailable")),13,MUTED,false);
+        }catch(Exception e){text(p,tr("Lecturas de pantalla no disponibles","Display readings unavailable"),13,MUTED,false);}
+        try{text(p,tr("Sincronización: ","Auto-sync: ")+(android.content.ContentResolver.getMasterSyncAutomatically()?tr("Activada","On"):tr("Desactivada","Off")),13,MUTED,false);}catch(Exception ignored){}
+        android.os.PowerManager pm=(android.os.PowerManager)getSystemService(POWER_SERVICE);
+        if(pm!=null)text(p,tr("Ahorro de batería de Android: ","Android battery saver: ")+(pm.isPowerSaveMode()?tr("Activado","On"):tr("Desactivado","Off")),13,MUTED,false);
+        space(p,8);
+        text(p,tr("El perfil indica tu última selección. Los ajustes reales pueden cambiar fuera de Pulse; no implica un aumento de rendimiento.","The profile shows your last selection. Actual settings may change outside Pulse; it does not imply a performance boost."),12,MUTED,false);
+        if(shortcut)button(p,tr("Cambiar perfil","Change profile"),()->profiles());
+        else if("profiles".equals(screen))button(p,tr("Actualizar estado","Refresh status"),()->profiles());
+    }
+
     private String pendingProfile;
     private boolean pendingSync;
-    private void storeProfile(){getPreferences(MODE_PRIVATE).edit().putString("profile",profile).apply();}
+    private void storeProfile(){getPreferences(MODE_PRIVATE).edit().putString("profile",profile).putLong("profile_last_run",System.currentTimeMillis()).apply();}
     private void profiles(){
         base("profiles",tr("Perfiles","Profiles"),tr("Selecciona un perfil y comprueba qué cambios aplica.","Choose a profile and see what actually changes."));
+        profileStatus(false);
         final CheckBox display=new CheckBox(this);display.setText(tr("Aplicar ajustes de pantalla (requiere permiso)","Apply display settings (permission required)"));display.setChecked(true);display.setTextColor(INK);display.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));body.addView(display);
         final CheckBox sync=new CheckBox(this);sync.setText(tr("Autonomía: pausar sincronización automática (puede retrasar correo y contactos)","Battery life: pause auto-sync (may delay email and contacts)"));sync.setTextColor(INK);sync.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));body.addView(sync);space(body,10);
-        LinearLayout p=card();text(p,tr("Rendimiento","Performance"),20,INK,true);
+        LinearLayout p=card();text(p,profileTitle("rendimiento",tr("Rendimiento","Performance")),20,"rendimiento".equals(profile)?ACCENT:INK,true);
         text(p,tr("Solicita liberar RAM, limpia caché propia y, si autorizas, ajusta el tiempo de pantalla a 60 s. Restaura la sincronización pausada por Autonomía.","Requests RAM cleanup, clears own cache and, if authorized, sets a 60 s screen timeout. Restores sync paused by Battery life."),14,MUTED,false);
         primary(p,tr("Aplicar rendimiento","Apply performance"),()->beginProfile("rendimiento",display.isChecked(),false));
         actionTile(p,"display",tr("Animaciones","Animations"),tr("Ajustes manuales de Android","Manual Android settings"),()->open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS,Settings.ACTION_SETTINGS));
-        p=card();text(p,tr("Equilibrio","Balanced"),20,INK,true);
+        p=card();text(p,profileTitle("equilibrio",tr("Equilibrio","Balanced")),20,"equilibrio".equals(profile)?ACCENT:INK,true);
         text(p,tr("Restaura los ajustes de pantalla y sincronización que modificó el optimizador.","Restores display and sync settings changed by the optimizer."),14,MUTED,false);
         primary(p,tr("Aplicar equilibrio","Apply balanced"),()->beginProfile("equilibrio",true,false));
-        p=card();text(p,tr("Autonomía","Battery life"),20,INK,true);
+        p=card();text(p,profileTitle("autonomia",tr("Autonomía","Battery life")),20,"autonomia".equals(profile)?ACCENT:INK,true);
         text(p,tr("Brillo máximo 35%, pantalla hasta 30 s y sincronización opcional. No cambia CPU ni activa el ahorro de Android sin intervención.","Brightness at most 35%, screen timeout at most 30 s and optional sync pause. Does not change CPU clocks or enable Android battery saver automatically."),14,MUTED,false);
         primary(p,tr("Aplicar autonomía","Apply battery life"),()->beginProfile("autonomia",display.isChecked(),sync.isChecked()));
         actionTile(p,"battery",tr("Ahorro de batería","Battery saver"),tr("Ajustes del sistema","System settings"),()->open(Settings.ACTION_BATTERY_SAVER_SETTINGS,Settings.ACTION_SETTINGS));
-        p=card();text(p,tr("Juegos","Gaming"),20,INK,true);
+        p=card();text(p,profileTitle("gaming",tr("Juegos","Gaming")),20,"gaming".equals(profile)?ACCENT:INK,true);
         text(p,tr("Tiempo de pantalla de 5 min y restauración de la sincronización pausada. Solicita limpieza de RAM solo en versiones compatibles. No aumenta FPS ni frecuencia de CPU.","Five-minute screen timeout and restoration of paused sync. Requests RAM cleanup only on supported Android versions. Does not increase FPS or CPU clocks."),14,MUTED,false);
         primary(p,tr("Aplicar juegos","Apply gaming"),()->beginProfile("gaming",display.isChecked(),false));
-        actionTile(p,"preferences",tr("Personalizar perfil","Custom profile"),tr("Brillo, tiempo de pantalla y sincronización","Brightness, timeout and sync"),()->customProfile());
+        actionTile(p,"preferences",profileTitle("custom",tr("Personalizar perfil","Custom profile")),tr("Brillo, tiempo de pantalla y sincronización","Brightness, timeout and sync"),()->customProfile());
         text(body,tr("Modo normal · Acciones permitidas por Android","Standard mode · Android-permitted actions"),13,MUTED,true);
-        text(body,tr("Último perfil seleccionado: ","Last selected profile: ")+profileName(),14,ACCENT,true);
         showTips("profiles");showFact("profiles");
     }
     private void beginProfile(String id,boolean display,boolean sync){
@@ -140,6 +171,7 @@ public final class MainActivity extends Activity {
         String displayResult=displayActions(id,display),syncResult=syncActions(id,sync);
         profile=id;storeProfile();
         base("profileResult",profileName(),tr("Resultado de las acciones","Action results"));
+        profileStatus(true);
         LinearLayout settings=card();text(settings,displayResult,15,INK,true);space(settings,8);text(settings,syncResult,14,MUTED,false);
         if(!"rendimiento".equals(id)&&!"gaming".equals(id)){button(body,tr("Volver a perfiles","Back to profiles"),()->goBack());return;}
         final long before=availableRam();final int gen=generation;final TextView waiting=text(body,tr("Ejecutando limpieza…","Running cleanup…"),15,ACCENT,true);
@@ -167,7 +199,7 @@ public final class MainActivity extends Activity {
         actionTile(p,"maintenance",tr("Perfiles de optimización","Optimization profiles"),profileName(),()->profiles());
         actionTile(p,"system",tr("Guía de optimización","Optimization guide"),tr("Recomendaciones y ajustes","Recommendations and settings"),()->guide());
         actionTile(p,"system",tr("Acerca de Pulse","About Pulse"),tr("Privacidad y versión","Privacy and version"),()->aboutPulse());
-        text(body,"Pulse v1.0 RC 1",13,MUTED,true);
+        text(body,"Pulse v1.0 RC 2",13,MUTED,true);
         text(body,tr("Desarrollada con ChatGPT (GPT-6.2).","Developed with ChatGPT (GPT-6.2)."),12,MUTED,false);showFact("preferences");
     }
     private LinearLayout body;
@@ -912,6 +944,7 @@ public final class MainActivity extends Activity {
     }
     private void customProfile(){
         base("customProfile",tr("Perfil personalizado","Custom profile"),tr("Elige ajustes concretos y comprueba el resultado.","Choose specific settings and verify the result."));
+        profileStatus(false);
         android.content.SharedPreferences prefs=getPreferences(MODE_PRIVATE);
         LinearLayout p=card();TextView brightness=text(p,tr("Brillo: ","Brightness: ")+prefs.getInt("custom_brightness",50)+"%",17,INK,true);
         SeekBar slider=new SeekBar(this);slider.setMax(90);slider.setProgress(prefs.getInt("custom_brightness",50)-10);p.addView(slider,new LinearLayout.LayoutParams(-1,-2));
@@ -925,7 +958,7 @@ public final class MainActivity extends Activity {
         text(body,tr("Equilibrio restaura los valores guardados antes del primer cambio. El brillo personalizado desactiva el ajuste automático hasta restaurarlo.","Balanced restores settings saved before the first change. Custom brightness disables automatic brightness until restored."),13,MUTED,false);
     }
     private void aboutPulse(){
-        base("about",tr("Acerca de Pulse","About Pulse"),"Pulse · v1.0 RC 1");
+        base("about",tr("Acerca de Pulse","About Pulse"),"Pulse · v1.0 RC 2");
         LinearLayout p=card();text(p,tr("Diagnóstico y mantenimiento de Android","Android diagnostics and maintenance"),19,INK,true);
         text(p,tr("Antes Galaxy Optimizer. Compatible con Android 6 o superior, según las funciones que permita el dispositivo.","Formerly Galaxy Optimizer. Android 6 or later, subject to device capabilities."),14,MUTED,false);
         text(p,tr("Desarrollada con ChatGPT (GPT-6.2 by OpenAI).","Developed with ChatGPT (GPT-6.2 by OpenAI)."),13,MUTED,false);
@@ -937,6 +970,7 @@ public final class MainActivity extends Activity {
 
     private void maintenance(){
         base("maintenance",tr("Herramientas","Tools"),tr("Diagnóstico y mantenimiento","Diagnostics and maintenance"));
+        profileStatus(true);
         LinearLayout lab=card();text(lab,tr("Laboratorio","Device lab"),18,INK,true);actionTile(lab,"ram",tr("Monitor en vivo","Live monitor"),tr("RAM, batería y temperatura","RAM, battery and temperature"),()->liveMonitor());actionTile(lab,"display",tr("Diagnóstico","Diagnostics"),tr("Pruebas de hardware","Hardware tests"),()->diagnostics());actionTile(lab,"battery","Battery Lab",tr("Salud y sesiones de carga","Health and charging sessions"),()->specDetail("battery"));
         LinearLayout p=card();text(p,tr("Memoria","Memory"),18,INK,true);
         primary(p,tr("Liberar RAM ahora","Free RAM now"),()->quickRam());actionTile(p,"ram",tr("Elegir aplicaciones","Choose apps"),tr("Selecciona qué procesos cerrar","Select which processes to close"),()->ram());
@@ -1014,6 +1048,7 @@ public final class MainActivity extends Activity {
 
     private void home(){
         base("home","Pulse",tr("Tu dispositivo, de un vistazo.","Your device at a glance."));
+        profileStatus(true);
         ActivityManager am=(ActivityManager)getSystemService(ACTIVITY_SERVICE);ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo();am.getMemoryInfo(m);
         StatFs fs=new StatFs(Environment.getDataDirectory().getPath());long used=Math.max(0,m.totalMem-m.availMem);
         LinearLayout p=card();text(p,model(),19,INK,true);text(p,"Android "+Build.VERSION.RELEASE,13,MUTED,false);
@@ -1026,7 +1061,7 @@ public final class MainActivity extends Activity {
         LinearLayout row=tileRow();summaryTile(row,tr("Almacenamiento","Storage"),bytes(fs.getAvailableBytes()),tr("Espacio libre","Free space"),"storage",false);
         Intent battery=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));int level=battery==null?-1:battery.getIntExtra(BatteryManager.EXTRA_LEVEL,-1),scale=battery==null?-1:battery.getIntExtra(BatteryManager.EXTRA_SCALE,-1);
         summaryTile(row,tr("Batería","Battery"),level>=0&&scale>0?pct(level,scale)+"%":"—",tr("Carga actual","Current charge"),"battery",true);
-        LinearLayout profileCard=card();actionTile(profileCard,"preferences",tr("Perfiles de optimización","Optimization profiles"),profileName(),()->profiles());
+
         LinearLayout shortcuts=card();text(shortcuts,tr("Accesos rápidos","Quick actions"),16,INK,true);
         actionTile(shortcuts,"ram",tr("Monitor en vivo","Live monitor"),tr("Lecturas y gráficos en vivo","Live readings and charts"),()->liveMonitor());
         actionTile(shortcuts,"display",tr("Diagnóstico","Diagnostics"),tr("Pruebas de pantalla y sensores","Screen and sensor tests"),()->diagnostics());
