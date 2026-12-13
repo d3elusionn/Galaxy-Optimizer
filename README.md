@@ -2,6 +2,8 @@
 
 Lightweight, adaptive Android maintenance and diagnostics for Samsung Galaxy devices. Developed with ChatGPT (GPT-6.2 by OpenAI).
 
+**[Changelog / Historial de cambios](CHANGELOG.md)** · **[Releases / Descargas](https://github.com/d3elusionn/Galaxy-Optimizer/releases)**
+
 ## v1.3 Beta 1
 
 - Native home-screen widget: used RAM, percentage, refresh and RAM management, plus battery level, temperature and used storage.
