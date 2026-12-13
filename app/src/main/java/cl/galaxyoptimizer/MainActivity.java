@@ -62,20 +62,43 @@ public final class MainActivity extends Activity {
         return tr("Prioridad: mantener espacio libre y revisar aplicaciones que no uses.","Priority: keep free space and review unused apps.");
     }
     private String profileName(){return "autonomia".equals(profile)?tr("Autonomía","Battery life"):"rendimiento".equals(profile)?tr("Rendimiento","Performance"):tr("Equilibrio","Balanced");}
+
     private void profiles(){
-        base("profiles",tr("Perfiles de optimización","Optimization profiles"),tr("Elige recomendaciones. No cambia CPU, RAM ni ajustes del sistema automáticamente.","Choose recommendations. CPU, RAM and system settings are not changed automatically."));
-        String[] ids={"rendimiento","equilibrio","autonomia"};
-        String[] names={tr("Rendimiento","Performance"),tr("Equilibrio","Balanced"),tr("Autonomía","Battery life")};
-        String[] notes={tr("Menos animaciones y aplicaciones innecesarias; conserva espacio libre.","Fewer animations and unnecessary apps; keep free space."),tr("Mantenimiento seguro sin limitar notificaciones ni rendimiento.","Safe maintenance without limiting notifications or performance."),tr("Brillo moderado, revisión de consumo y acceso al ahorro de batería.","Moderate brightness, power usage review and battery saver access.")};
-        for(int i=0;i<ids.length;i++){final String id=ids[i];LinearLayout p=card();text(p,names[i]+(profile.equals(id)?tr(" · Activo"," · Active"):""),19,INK,true);text(p,notes[i],14,MUTED,false);button(p,tr("Seleccionar","Select"),()->{profile=id;save();profiles();});}
-        button(body,tr("Ver recomendaciones","View recommendations"),()->guide());
+        base("profiles",tr("Perfiles","Profiles"),tr("Aplica acciones reales. No cambia la frecuencia del procesador ni fuerza el ahorro de energía.","Apply real actions. CPU clocks and battery saver are not forced."));
+        LinearLayout p=card();text(p,tr("Rendimiento","Performance"),20,INK,true);
+        text(p,tr("Solicita liberar RAM ahora y abre opciones de pantalla para ajustes manuales. No aumenta la potencia de la CPU.","Requests RAM cleanup now. Display options are available for manual adjustments. Does not increase CPU power."),14,MUTED,false);
+        button(p,tr("Aplicar rendimiento","Apply performance"),()->{profile="rendimiento";save();quickRam();});
+        button(p,tr("Ajustes de animaciones","Animation settings"),()->open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS,Settings.ACTION_DEVICE_INFO_SETTINGS));
+        p=card();text(p,tr("Equilibrio","Balanced"),20,INK,true);text(p,tr("Restaura el brillo anterior si Autonomía lo modificó. De lo contrario, no cambia el sistema.","Restores prior brightness if Battery life changed it. Otherwise no system changes."),14,MUTED,false);
+        button(p,tr("Aplicar equilibrio","Apply balanced"),()->applyBrightness(false));
+        p=card();text(p,tr("Autonomía","Battery life"),20,INK,true);text(p,tr("Reduce el brillo del sistema a un máximo de 35% y conserva el valor anterior. Requiere autorización de Android.","Reduces system brightness to at most 35% and saves the previous value. Android authorization is required."),14,MUTED,false);
+        button(p,tr("Aplicar autonomía","Apply battery life"),()->applyBrightness(true));button(p,tr("Ahorro de batería del sistema","System battery saver"),()->open(Settings.ACTION_BATTERY_SAVER_SETTINGS,Settings.ACTION_SETTINGS));
+        text(body,tr("Última selección: ","Last selection: ")+profileName(),14,ACCENT,true);
+    }
+    private void applyBrightness(boolean saving){
+        android.content.SharedPreferences prefs=getPreferences(MODE_PRIVATE);
+        if(!saving&&!prefs.contains("original_brightness")){profile="equilibrio";save();toast(tr("No hay brillo anterior para restaurar.","No prior brightness to restore."));profiles();return;}
+        if(!Settings.System.canWrite(this)){new AlertDialog.Builder(this).setTitle(tr("Permiso de ajustes","Settings permission")).setMessage(tr("Autoriza modificar ajustes del sistema para cambiar o restaurar el brillo. Después vuelve y pulsa Aplicar otra vez.","Allow modifying system settings to change or restore brightness. Then return and tap Apply again.")).setNegativeButton(tr("Cancelar","Cancel"),null).setPositiveButton(tr("Abrir ajustes","Open settings"),(d,w)->{try{startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,Uri.parse("package:"+getPackageName())));}catch(Exception e){toast(tr("No disponible","Unavailable"));}}).show();return;}
+        try{
+            int old=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS,128),mode=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS_MODE,0);
+            int target=saving?Math.min(old,89):prefs.getInt("original_brightness",old);
+            int targetMode=saving?Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL:prefs.getInt("original_brightness_mode",mode);
+            if(saving&&!prefs.contains("original_brightness"))prefs.edit().putInt("original_brightness",old).putInt("original_brightness_mode",mode).apply();
+            boolean a=Settings.System.putInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS_MODE,0);
+            boolean b=Settings.System.putInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS,target);
+            boolean c=Settings.System.putInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS_MODE,targetMode);
+            if(a&&b&&c){profile=saving?"autonomia":"equilibrio";save();if(!saving)prefs.edit().remove("original_brightness").remove("original_brightness_mode").apply();toast(saving?tr("Brillo ajustado.","Brightness adjusted."):tr("Brillo restaurado.","Brightness restored."));}
+            else toast(tr("Android no aplicó todos los cambios.","Android did not apply all changes."));
+        }catch(Exception e){toast(tr("No se pudo cambiar el brillo.","Could not change brightness."));}profiles();
     }
     private void preferences(){base("preferences",tr("Personalización","Personalization"),tr("La configuración se guarda solo en este dispositivo.","Settings are stored only on this device."));
         button(body,tr("Tema oscuro","Dark theme")+("oscuro".equals(theme)?tr(" · Activo"," · Active"):""),()->{theme="oscuro";save();palette();preferences();});
         button(body,tr("Tema claro","Light theme")+("claro".equals(theme)?tr(" · Activo"," · Active"):""),()->{theme="claro";save();palette();preferences();});
         button(body,tr("Color de acento","Accent color"),()->colorSettings());
         button(body,tr("Idioma","Language"),()->languageSettings());
-        text(body,tr("Galaxy Optimizer v1.4 Beta 2 · Desarrollada con ChatGPT (GPT-6.2).","Galaxy Optimizer v1.4 Beta 2 · Developed with ChatGPT (GPT-6.2)."),14,MUTED,false);
+        button(body,tr("Widget de inicio","Home screen widget"),()->widgetSettings());
+        button(body,tr("Perfiles de optimización","Optimization profiles"),()->profiles());
+        text(body,tr("Galaxy Optimizer v1.5 Beta 1 · Desarrollada con ChatGPT (GPT-6.2).","Galaxy Optimizer v1.5 Beta 1 · Developed with ChatGPT (GPT-6.2)."),14,MUTED,false);
     }
     private LinearLayout body;
     private String screen="home";
@@ -94,15 +117,15 @@ public final class MainActivity extends Activity {
     private void base(String page,String title,String subtitle){
         generation++;screen=page; ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setFitsSystemWindows(true);scroll.setBackgroundColor(BG);
         body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(16),dp(18),dp(16),dp(24));scroll.addView(body);setContentView(scroll);
-        if(!"home".equals(page)&&!"spec_detail".equals(page))button(body,tr("‹  Inicio","‹  Home"),()->home());
+        if("home".equals(page)||"maintenance".equals(page)||"specs".equals(page)||"preferences".equals(page))nav();else if(!"spec_detail".equals(page))button(body,tr("‹  Volver","‹  Back"),()->home());
         text(body,title,27,INK,true);text(body,subtitle,14,MUTED,false);space(body,12);
     }
     private TextView text(LinearLayout target,String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setLineSpacing(dp(2),1f);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);target.addView(t,new LinearLayout.LayoutParams(-1,-2));return t;}
     private void space(LinearLayout p,int n){View v=new View(this);p.addView(v,new LinearLayout.LayoutParams(1,dp(n)));}
-    private LinearLayout card(){LinearLayout p=new LinearLayout(this);p.setOrientation(LinearLayout.VERTICAL);p.setPadding(dp(14),dp(14),dp(14),dp(14));p.setBackground(bg(PANEL,14));body.addView(p,new LinearLayout.LayoutParams(-1,-2));space(body,10);return p;}
-    private void button(LinearLayout target,String name,Runnable run){Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setTextSize(14);b.setTextColor(ACCENT);b.setGravity(android.view.Gravity.CENTER_VERTICAL|android.view.Gravity.START);b.setPadding(dp(14),dp(6),dp(12),dp(6));b.setBackground(bg(BUTTON,9));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(7);b.setMinHeight(dp(48));target.addView(b,lp);b.setOnClickListener(v->run.run());}
+    private LinearLayout card(){LinearLayout p=new LinearLayout(this);p.setOrientation(LinearLayout.VERTICAL);p.setPadding(dp(14),dp(14),dp(14),dp(14));p.setBackground(bg(PANEL,18));body.addView(p,new LinearLayout.LayoutParams(-1,-2));space(body,10);return p;}
+    private void button(LinearLayout target,String name,Runnable run){Button b=new Button(this);b.setText(name);b.setAllCaps(false);b.setTextSize(15);b.setTextColor(ACCENT);b.setGravity(android.view.Gravity.CENTER_VERTICAL|android.view.Gravity.START);b.setPadding(dp(14),dp(6),dp(12),dp(6));b.setBackground(bg(BUTTON,14));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(7);b.setMinHeight(dp(44));target.addView(b,lp);b.setOnClickListener(v->run.run());}
     private void meter(String name,String detail,int percent,String note){LinearLayout p=card();text(p,name,16,INK,true);text(p,detail,23,ACCENT,true);ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(ACCENT));bar.setMax(100);bar.setProgress(Math.max(0,Math.min(100,percent)));p.addView(bar,new LinearLayout.LayoutParams(-1,dp(12)));text(p,note,13,MUTED,false);}
-    private String bytes(long x){if(x<0)return tr("Desconocido","Unknown");if(x>=1024L*MB)return String.format(Locale.US,"%.2f GB",x/(1024.0*MB));if(x>=MB)return String.format(Locale.US,"%.0f MB",x/(double)MB);return String.format(Locale.US,"%.0f KB",x/1024.0);}
+    private String bytes(long x){if(x<0)return tr("Desconocido","Unknown");if(x>=1024L*MB)return String.format(Locale.US,"%.2f GiB",x/(1024.0*MB));if(x>=MB)return String.format(Locale.US,"%.0f MiB",x/(double)MB);return String.format(Locale.US,"%.0f KiB",x/1024.0);}
     private int pct(long a,long b){return b<=0?0:(int)Math.min(100,Math.max(0,Math.round(100.0*a/b)));}
 
 
@@ -182,7 +205,7 @@ public final class MainActivity extends Activity {
         text(tile,tr("Ver detalles ›","View details ›"),12,ACCENT,false);tile.setContentDescription(title+", "+value+", "+note+", "+tr("Ver detalles","View details"));tile.setFocusable(true);tile.setClickable(true);tile.setOnClickListener(v->specDetail(key));return tile;
     }
     private LinearLayout tileRow(){LinearLayout r=new LinearLayout(this);r.setOrientation(LinearLayout.HORIZONTAL);body.addView(r,new LinearLayout.LayoutParams(-1,-2));space(body,9);return r;}
-    private String socSummary(){if(Build.VERSION.SDK_INT>=31&&Build.SOC_MODEL!=null&&!Build.SOC_MODEL.trim().isEmpty()&&!Build.UNKNOWN.equalsIgnoreCase(Build.SOC_MODEL))return Build.SOC_MODEL;return known(Build.HARDWARE);}
+    private String socSummary(){return socName();}
     private void specs(){
         base("specs",tr("Mi dispositivo","My device"),tr("Toca un recuadro para consultar toda la información de esa categoría.","Tap a card for complete information about that category."));
         ActivityManager mgr=(ActivityManager)getSystemService(ACTIVITY_SERVICE);ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo();mgr.getMemoryInfo(m);
@@ -203,12 +226,12 @@ public final class MainActivity extends Activity {
         text(body,tr("La RAM se actualiza al tocar ↻ y aproximadamente cada 30 minutos, según Android.","RAM updates when tapping ↻ and approximately every 30 minutes, subject to Android."),14,MUTED,false);
         button(body,tr("Actualizar widget","Refresh widget"),()->{OptimizerWidget.refresh(this);toast(tr("Widget actualizado.","Widget refreshed."));});
         if(Build.VERSION.SDK_INT>=34){text(body,tr("En Android 14 o superior el botón abre la gestión de RAM. Android impide cerrar procesos de otras aplicaciones desde el widget.","On Android 14 or later the button opens RAM management. Android prevents closing other apps' processes from the widget."),14,INK,true);return;}
-        text(body,tr("Elige únicamente apps que quieras cerrar al pulsar Liberar RAM en el widget. Sin selección guardada, el botón abrirá la pantalla de selección. No selecciones mensajería, música, descargas ni trabajo activo. Cerrar apps puede interrumpir tareas o notificaciones y no garantiza una mejora.","Choose only apps you want to close when pressing Free RAM on the widget. Without a saved selection, the button opens app selection. Do not select messaging, music, downloads or active work apps. Closing apps may interrupt tasks or notifications and does not guarantee improvement."),14,MUTED,false);
+        text(body,tr("Sin selección guardada, el botón utiliza apps de usuario elegibles automáticamente. Puedes limitarlo a una lista propia. Evita cerrar apps de mensajería, música, descargas o trabajo activo; el filtro automático no es perfecto.","Without a saved selection, the button targets eligible user apps automatically. You can restrict it to your own list. Avoid messaging, music, downloads or active work apps; automatic filtering is not perfect."),14,MUTED,false);
         final HashSet<String> chosen=new HashSet<>(OptimizerWidget.selected(this));
         button(body,tr("Guardar selección para el widget","Save selection for widget"),()->{
             new AlertDialog.Builder(this).setTitle(tr("¿Guardar selección?","Save selection?")).setMessage(tr("Al pulsar el botón del widget, se solicitará a Android cerrar los procesos en segundo plano de las apps guardadas. Puedes cambiar o borrar la selección aquí.","Pressing the widget button will ask Android to close background processes of the saved apps. You can change or clear your selection here.")).setNegativeButton(tr("Cancelar","Cancel"),null).setPositiveButton(tr("Guardar","Save"),(d,w)->{OptimizerWidget.save(this,chosen);toast(tr("Selección guardada.","Selection saved."));home();}).show();
         });
-        button(body,tr("Borrar selección guardada","Clear saved selection"),()->{OptimizerWidget.save(this,Collections.emptySet());widgetSettings();});
+        button(body,tr("Usar selección automática","Use automatic selection"),()->{OptimizerWidget.save(this,Collections.emptySet());widgetSettings();});
         try{PackageManager pm=getPackageManager();List<ApplicationInfo> apps=userApps();if(apps.isEmpty())text(body,tr("No hay aplicaciones seleccionables.","No selectable apps."),14,MUTED,false);
             for(ApplicationInfo a:apps){CheckBox cb=new CheckBox(this);cb.setText(a.loadLabel(pm));cb.setTextColor(INK);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));cb.setPadding(dp(4),dp(6),dp(4),dp(6));cb.setChecked(chosen.contains(a.packageName));body.addView(cb);cb.setOnCheckedChangeListener((v,checked)->{if(checked)chosen.add(a.packageName);else chosen.remove(a.packageName);});}
         }catch(Exception e){text(body,tr("No fue posible consultar las aplicaciones.","Could not query apps."),14,MUTED,false);}
@@ -237,15 +260,15 @@ public final class MainActivity extends Activity {
         LinearLayout cpu=card();text(cpu,"CPU / GPU",21,ACCENT,true);
         String soc=null;
         if(Build.VERSION.SDK_INT>=31&&!Build.UNKNOWN.equalsIgnoreCase(Build.SOC_MODEL))soc=Build.SOC_MODEL;
-        detail(cpu,tr("Procesador (SoC)","Processor (SoC)"),soc);
+        detail(cpu,tr("Procesador","Processor"),socName());detail(cpu,tr("Código del chip","Chip identifier"),rawSoc());
         detail(cpu,tr("Identificador de hardware","Hardware identifier"),Build.HARDWARE);
         detail(cpu,tr("Núcleos disponibles para la app","Cores available to app"),String.valueOf(Runtime.getRuntime().availableProcessors()));
-        detail(cpu,tr("Arquitecturas compatibles","Supported architectures"),android.text.TextUtils.join(", ",Build.SUPPORTED_ABIS));
+        detail(cpu,tr("ABI del sistema Android","Android system ABIs"),android.text.TextUtils.join(", ",Build.SUPPORTED_ABIS));
         ActivityManager mgr=(ActivityManager)getSystemService(ACTIVITY_SERVICE);
         detail(cpu,tr("OpenGL ES compatible (sistema)","Supported OpenGL ES (system)"),mgr.getDeviceConfigurationInfo().getGlEsVersion());
         final int gen=generation;
         final TextView extra=text(cpu,tr("Consultando frecuencias y GPU…","Reading frequencies and GPU…"),14,MUTED,false);
-        new Thread(()->{String frequencies=cpuFrequencies();String[] gpu=gpuDetails();runOnUiThread(()->{if(gen!=generation||isFinishing())return;extra.setText("");extra.setVisibility(View.GONE);detail(cpu,tr("Frecuencias máximas por grupo","Maximum frequencies by group"),frequencies);detail(cpu,tr("Renderizador GPU","GPU renderer"),gpu[0]);detail(cpu,tr("Versión del contexto de prueba","Test context version"),gpu[1]);});}).start();
+        new Thread(()->{String frequencies=cpuFrequencies();String[] gpu=gpuDetails();runOnUiThread(()->{if(gen!=generation||isFinishing())return;extra.setText("");extra.setVisibility(View.GONE);detail(cpu,tr("Frecuencias máximas por grupo","Maximum frequencies by group"),frequencies);detail(cpu,tr("Renderizador GPU","GPU renderer"),gpu[0]);detail(cpu,tr("Versión del controlador OpenGL","OpenGL driver version"),gpu[1]);});}).start();
                 break;
             }
             case "ram": {
@@ -286,20 +309,58 @@ public final class MainActivity extends Activity {
         button(body,tr("Actualizar información","Refresh information"),()->specDetail(key));
     }
 
-    private void home(){
-        base("home","Galaxy Optimizer",tr("Diagnóstico adaptativo · Sin root","Adaptive diagnostics · No root"));
-        LinearLayout device=card();text(device,model(),21,INK,true);text(device,"Android "+Build.VERSION.RELEASE+" · API "+Build.VERSION.SDK_INT+" · "+Build.MODEL,13,MUTED,false);text(device,tr("Perfil: ","Profile: ")+profileName(),14,ACCENT,true);button(device,tr("Cambiar perfil","Change profile"),()->profiles());
-        ActivityManager am=(ActivityManager)getSystemService(ACTIVITY_SERVICE);ActivityManager.MemoryInfo mem=new ActivityManager.MemoryInfo();am.getMemoryInfo(mem);
-        text(device,tr("RAM utilizable por Android: ","RAM usable by Android: ")+bytes(mem.totalMem),13,MUTED,false);
-        meter(tr("Memoria RAM","RAM"),bytes(mem.availMem)+tr(" disponibles"," available"),pct(mem.totalMem-mem.availMem,mem.totalMem),mem.lowMemory?tr("Android informa presión de memoria.","Android reports memory pressure."):tr("Memoria utilizada incluye memoria que Android puede recuperar.","Used memory includes memory Android can reclaim."));
-        StatFs fs=new StatFs(Environment.getDataDirectory().getPath());long total=fs.getTotalBytes(),free=fs.getAvailableBytes();
-        text(device,advice(mem,free,total),14,MUTED,false);
-        meter(tr("Almacenamiento","Storage"),bytes(free)+tr(" libres"," free"),pct(total-free,total),free<500*MB?tr("Espacio escaso. Revisa archivos grandes y aplicaciones.","Low storage. Review large files and apps."):tr("Total de la partición de datos: ","Data partition total: ")+bytes(total));
-        Intent battery=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-        if(battery!=null){int level=battery.getIntExtra(BatteryManager.EXTRA_LEVEL,-1),scale=battery.getIntExtra(BatteryManager.EXTRA_SCALE,-1),temp=battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,Integer.MIN_VALUE);String t=temp==Integer.MIN_VALUE?tr("Temperatura no disponible","Temperature unavailable"):String.format(Locale.US,tr("Temperatura de batería: %.1f °C","Battery temperature: %.1f °C"),temp/10.0);if(level>=0&&scale>0)meter(tr("Batería","Battery"),pct(level,scale)+" %",pct(level,scale),t);}
-        button(body,tr("Mi dispositivo","My device"),()->specs());button(body,tr("Widget de inicio","Home screen widget"),()->widgetSettings());button(body,tr("Idioma","Language"),()->languageSettings());button(body,tr("Liberar RAM","Free RAM"),()->ram());button(body,tr("Liberar espacio","Free storage"),()->clean());button(body,tr("Analizar caché de aplicaciones","Analyze app cache"),()->cacheReport());button(body,tr("Revisar y optimizar","Review and optimize"),()->guide());button(body,tr("Administrar aplicaciones","Manage apps"),()->apps());button(body,tr("Buscar archivos grandes","Find large files"),()->{cleanupScan=false;pick();});button(body,tr("Ajustes de batería","Battery settings"),()->open(Settings.ACTION_BATTERY_SAVER_SETTINGS,Settings.ACTION_SETTINGS));button(body,tr("Actualizar diagnóstico","Refresh diagnostics"),()->home());button(body,tr("Personalización","Personalization"),()->preferences());
-        space(body,12);text(body,tr("No funciona en segundo plano ni modifica archivos sin confirmación.","No background services or file changes without confirmation."),12,MUTED,false);
+
+    private void navTab(LinearLayout row,String label,String key,Runnable action){
+        TextView tab=new TextView(this);tab.setText(label);tab.setTextSize(12);tab.setGravity(android.view.Gravity.CENTER);tab.setTextColor(key.equals(screen)?ACCENT:MUTED);tab.setTypeface(Typeface.DEFAULT,key.equals(screen)?Typeface.BOLD:Typeface.NORMAL);
+        tab.setBackground(bg(key.equals(screen)?blendColor(PANEL,ACCENT,15):PANEL,12));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(44),1);p.setMargins(dp(2),0,dp(2),0);row.addView(tab,p);tab.setOnClickListener(v->action.run());tab.setFocusable(true);
     }
+    private void nav(){
+        LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);body.addView(row,new LinearLayout.LayoutParams(-1,-2));space(body,16);
+        navTab(row,tr("Inicio","Home"),"home",()->home());navTab(row,tr("Limpieza","Clean"),"maintenance",()->maintenance());navTab(row,tr("Equipo","Device"),"specs",()->specs());navTab(row,tr("Ajustes","Settings"),"preferences",()->preferences());
+    }
+    private void maintenance(){
+        base("maintenance",tr("Limpieza","Clean"),tr("Herramientas para liberar espacio y revisar aplicaciones.","Tools to free storage and manage apps."));
+        LinearLayout p=card();text(p,tr("Memoria","Memory"),18,INK,true);
+        button(p,tr("Liberar RAM ahora","Free RAM now"),()->quickRam());button(p,tr("Elegir aplicaciones","Choose apps"),()->ram());
+        p=card();text(p,tr("Almacenamiento","Storage"),18,INK,true);button(p,tr("Liberar espacio","Free storage"),()->clean());button(p,tr("Analizar caché","Analyze cache"),()->cacheReport());button(p,tr("Administrar aplicaciones","Manage apps"),()->apps());
+    }
+    private void quickRam(){
+        if(Build.VERSION.SDK_INT>=34){ram();return;}
+        base("ramResult",tr("Liberar RAM","Free RAM"),tr("Solicitando cierre de procesos secundarios. No es un cierre forzado.","Requesting background process cleanup, not force-stopping apps."));
+        long before=availableRam();final int gen=generation;
+        text(body,tr("RAM disponible antes: ","Available RAM before: ")+bytes(before),17,INK,true);
+        new Thread(()->{int requests=OptimizerWidget.requestCleanup(this);try{Thread.sleep(1000);}catch(InterruptedException e){Thread.currentThread().interrupt();}long after=availableRam();runOnUiThread(()->{if(gen!=generation||isFinishing())return;LinearLayout p=card();text(p,tr("RAM disponible después","Available RAM after"),15,MUTED,false);text(p,bytes(after),28,ACCENT,true);text(p,tr("Variación: ","Change: ")+delta(before,after),16,INK,true);text(p,requests+tr(" solicitudes enviadas"," requests sent"),14,MUTED,false);text(p,tr("Android decide qué procesos cierra. La variación puede ser nula o negativa.","Android decides which processes are closed. The change may be zero or negative."),13,MUTED,false);button(body,tr("Volver","Back"),()->maintenance());OptimizerWidget.refresh(this);});}).start();
+    }
+    private String rawSoc(){
+        if(Build.VERSION.SDK_INT>=31&&Build.SOC_MODEL!=null&&!Build.SOC_MODEL.trim().isEmpty()&&!Build.UNKNOWN.equalsIgnoreCase(Build.SOC_MODEL))return Build.SOC_MODEL;
+        return Build.HARDWARE;
+    }
+    private String socName(){
+        String raw=rawSoc(),code=raw==null?"":raw.toUpperCase(Locale.ROOT),model=Build.MODEL.toUpperCase(Locale.ROOT);
+        if(code.contains("SDM450")||code.equals("MSM8953")&&model.startsWith("SM-A115")||model.startsWith("SM-A115")&&(code.equals("QCOM")||code.isEmpty()||code.equals("UNKNOWN")))return "Qualcomm Snapdragon 450";
+        if(code.contains("EXYNOS7570")||code.contains("S5E7570")||model.startsWith("SM-J260")&&(code.isEmpty()||code.equals("UNKNOWN")||code.contains("UNIVERSAL7570")))return "Samsung Exynos 7570";
+        if(code.contains("MT6737T"))return "MediaTek MT6737T";
+        return known(raw);
+    }
+
+    private void home(){
+        base("home","Galaxy Optimizer",tr("Tu dispositivo, de un vistazo.","Your device at a glance."));
+        ActivityManager am=(ActivityManager)getSystemService(ACTIVITY_SERVICE);ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo();am.getMemoryInfo(m);
+        StatFs fs=new StatFs(Environment.getDataDirectory().getPath());long used=Math.max(0,m.totalMem-m.availMem);
+        LinearLayout p=card();text(p,model(),19,INK,true);text(p,"Android "+Build.VERSION.RELEASE,13,MUTED,false);
+        space(p,10);text(p,tr("RAM en uso estimada","Estimated RAM in use"),14,MUTED,false);text(p,bytes(used)+" / "+bytes(m.totalMem),27,ACCENT,true);
+        ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(ACCENT));bar.setMax(100);bar.setProgress(pct(used,m.totalMem));p.addView(bar,new LinearLayout.LayoutParams(-1,dp(10)));
+        text(p,bytes(m.availMem)+tr(" disponibles"," available"),14,MUTED,false);
+        button(p,Build.VERSION.SDK_INT>=34?tr("Gestionar RAM","Manage RAM"):tr("Liberar RAM ahora","Free RAM now"),()->quickRam());
+        LinearLayout row=tileRow();summaryTile(row,tr("Almacenamiento","Storage"),bytes(fs.getAvailableBytes()),tr("Espacio libre","Free space"),"storage",false);
+        Intent battery=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));int level=battery==null?-1:battery.getIntExtra(BatteryManager.EXTRA_LEVEL,-1),scale=battery==null?-1:battery.getIntExtra(BatteryManager.EXTRA_SCALE,-1);
+        summaryTile(row,tr("Batería","Battery"),level>=0&&scale>0?pct(level,scale)+"%":"—",tr("Carga actual","Current charge"),"battery",true);
+        button(body,tr("Perfiles de optimización","Optimization profiles"),()->profiles());
+        button(body,tr("Herramientas de limpieza","Cleaning tools"),()->maintenance());button(body,tr("Actualizar diagnóstico","Refresh diagnostics"),()->home());
+        text(body,tr("Lecturas instantáneas. Android puede recuperar memoria en caché.","Snapshot readings. Android can reclaim cached memory."),12,MUTED,false);
+    }
+
     private long availableRam(){
         ActivityManager am=(ActivityManager)getSystemService(ACTIVITY_SERVICE);
         ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();am.getMemoryInfo(info);return info.availMem;
