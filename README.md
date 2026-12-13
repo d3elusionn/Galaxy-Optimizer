@@ -4,7 +4,7 @@ Android maintenance, hardware diagnostics and device monitoring. Formerly Galaxy
 
 Mantenimiento, diagnóstico de hardware y monitorización de Android. Antes Galaxy Optimizer. Compatible con dispositivos de distintas marcas que ejecuten Android 6.0 o superior.
 
-**Release candidate 2:** the app keeps the legacy application ID `cl.galaxyoptimizer` to support updates when signing keys match. It is not yet a stable release. The project repository retains its historical URL.
+**Release candidate 3:** the app keeps the legacy application ID `cl.galaxyoptimizer` to support updates when signing keys match. It is not yet a stable release. The project repository retains its historical URL.
 
 **[Changelog / Historial de cambios](CHANGELOG.md)** · **[Releases / Descargas](https://github.com/d3elusionn/Galaxy-Optimizer/releases)**
 
@@ -42,6 +42,15 @@ Estos son ejemplos de equipos que podrían ejecutar el APK si su **versión inst
 On Android 14+, RAM management opens system options rather than closing other apps automatically. On older versions Android may ignore requests to close background processes. Hardware readings, widget behavior and file access depend on the system and manufacturer. See [Android platform restrictions](https://developer.android.com/about/versions/14/behavior-changes-all#kill-background-processes).
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
+
+## Pulse v1.0 RC 3
+
+- Smart Optimize: local, on-demand analysis of memory pressure, data partition free space, battery and Android thermal status, with actionable recommendations. No automatic changes or fabricated optimization score.
+- Protected Apps: persistent exclusions for manual and automatic Pulse RAM cleanup, including profiles and widgets. Does not control Android's own process management.
+- Restore Center: inspect saved display and sync settings and explicitly restore them through Balanced.
+- Charging Monitor: net battery current, average current, voltage, estimated net battery power, temperature and thermal status (Android 10+ when supported). Runs only while visible; sensor values may be unavailable. Net battery power is not charger power.
+- Lite Mode: reduces monitor refresh rate to five seconds, disables live graph drawing and facts, and simplifies button feedback. Core tools remain available.
+- No additional permissions or runtime dependencies. Physical testing, Shizuku, persistent history, duplicate cleaning, unused app analysis, reports and stable signing remain pending.
 
 ## Pulse v1.0 RC 2
 
