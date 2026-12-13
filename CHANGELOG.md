@@ -3,6 +3,32 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.0-rc.1 — 2026-12-12
+
+### English
+
+**Added**
+- Pulse identity and minimalist waveform launcher icon, retaining the existing Android application ID.
+- Live monitor with foreground RAM and battery temperature graphs, battery state and free storage.
+- Manual color-area and touch-grid tests, test tone, haptic feedback request and sensor inventory.
+- Gaming and editable custom profiles with reversible display settings and optional sync pause.
+- Tools dashboard, Battery Lab shortcut and About/Privacy page.
+
+**Limitations**
+- RC 1 is a prerelease, not stable. Shizuku integration, permanent signing, persistent history, duplicate cleaner, benchmarks and network diagnostics remain pending. Android controls actual process termination; no CPU/FPS boost is guaranteed. Device tests pending.
+
+### Español
+
+**Añadido**
+- Identidad Pulse e icono minimalista de onda, conservando el identificador de aplicación Android.
+- Monitor en vivo con gráficos de RAM y temperatura de batería, carga y almacenamiento libre, solo en primer plano.
+- Pruebas manuales de colores y cuadrícula táctil, tono de audio, respuesta háptica e inventario de sensores.
+- Perfiles de juegos y personalizado con ajustes reversibles de pantalla y pausa opcional de sincronización.
+- Menú Herramientas, acceso a Battery Lab y sección Acerca de/Privacidad.
+
+**Limitaciones**
+- RC 1 es una versión candidata, no estable. Pendientes Shizuku, firma permanente, historial persistente, limpieza de duplicados, benchmarks y diagnóstico de red. Android controla el cierre de procesos; no se promete mejorar FPS ni CPU. Pruebas físicas pendientes.
+
 ## v1.5-beta.11 — 2026-12-12
 
 ### English
