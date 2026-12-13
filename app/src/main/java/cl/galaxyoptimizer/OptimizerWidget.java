@@ -47,7 +47,17 @@ public final class OptimizerWidget extends AppWidgetProvider {
     }
     private static String tr(Context c,String es,String en){return english(c)?en:es;}
 
+
+    static Set<String> protectedApps(Context c){
+        return new HashSet<>(c.getSharedPreferences("protection",Context.MODE_PRIVATE).getStringSet("packages",Collections.emptySet()));
+    }
+    static void saveProtected(Context c,Set<String> set){
+        c.getSharedPreferences("protection",Context.MODE_PRIVATE).edit().putStringSet("packages",new HashSet<>(set)).apply();
+    }
+    static boolean isProtected(Context c,String pkg){return protectedApps(c).contains(pkg);}
+
     static Set<String> quickTargets(Context c){
+        Set<String> protectedSet=protectedApps(c);
         Set<String> saved=selected(c);
         Set<String> out=new LinkedHashSet<>();PackageManager pm=c.getPackageManager();
         String ime=android.provider.Settings.Secure.getString(c.getContentResolver(),android.provider.Settings.Secure.DEFAULT_INPUT_METHOD);
@@ -55,7 +65,7 @@ public final class OptimizerWidget extends AppWidgetProvider {
         String launcher=home==null||home.activityInfo==null?"":home.activityInfo.packageName;
         for(ApplicationInfo a:pm.getInstalledApplications(0)){
             String pkg=a.packageName,lower=pkg.toLowerCase(Locale.ROOT);
-            if(pkg.equals(c.getPackageName())||pkg.equals(launcher)||(ime!=null&&ime.startsWith(pkg+"/"))||(a.flags&(ApplicationInfo.FLAG_SYSTEM|ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))!=0||pm.getLaunchIntentForPackage(pkg)==null)continue;
+            if(protectedSet.contains(pkg)||pkg.equals(c.getPackageName())||pkg.equals(launcher)||(ime!=null&&ime.startsWith(pkg+"/"))||(a.flags&(ApplicationInfo.FLAG_SYSTEM|ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))!=0||pm.getLaunchIntentForPackage(pkg)==null)continue;
             if(!saved.isEmpty()&&!saved.contains(pkg))continue;
             if(saved.isEmpty()&&(lower.contains("whatsapp")||lower.contains("messaging")||lower.contains("telegram")||lower.contains("signal")||lower.contains("spotify")||lower.contains("music")||lower.contains("phone")||lower.contains("clock")||lower.contains("alarm")||lower.contains("keyboard")||lower.contains("launcher")||lower.contains("download")||lower.contains("navigation")||lower.contains("vpn")||lower.contains("discord")||lower.contains("mail")))continue;
             out.add(pkg);
@@ -68,6 +78,7 @@ public final class OptimizerWidget extends AppWidgetProvider {
         long start=android.os.SystemClock.elapsedRealtime();
         for(String pkg:quickTargets(c)){
             if(android.os.SystemClock.elapsedRealtime()-start>3000)break;
+            if(isProtected(c,pkg))continue;
             try{am.killBackgroundProcesses(pkg);count++;}catch(Exception ignored){}
         }
         return count;
