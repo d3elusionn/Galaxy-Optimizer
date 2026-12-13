@@ -6,6 +6,16 @@ Mantenimiento, diagnóstico de hardware y monitorización de Android. Antes Gala
 
 **Release candidate 3:** the app keeps the legacy application ID `cl.galaxyoptimizer` to support updates when signing keys match. It is not yet a stable release. The project repository retains its historical URL.
 
+## Current download / Descarga actual
+
+**Pulse v1.0 RC 3** — newest development build / versión de desarrollo más reciente.
+
+- [Download APK / Descargar APK](https://github.com/d3elusionn/Galaxy-Optimizer/releases/download/v1.0-rc.3/Pulse-v1.0-rc.3.apk)
+- [Release notes / Notas de la versión](https://github.com/d3elusionn/Galaxy-Optimizer/releases/tag/v1.0-rc.3)
+- [SHA-256](https://github.com/d3elusionn/Galaxy-Optimizer/releases/download/v1.0-rc.3/Pulse-v1.0-rc.3.apk.sha256)
+
+Pulse restarts its version numbering at 1.0; GitHub may list older Galaxy Optimizer 1.5 tags above Pulse releases. / Pulse reinicia su numeración en 1.0; GitHub puede mostrar versiones antiguas 1.5 antes de las de Pulse.
+
 **[Changelog / Historial de cambios](CHANGELOG.md)** · **[Releases / Descargas](https://github.com/d3elusionn/Galaxy-Optimizer/releases)**
 
 ## Supported devices / Dispositivos compatibles
