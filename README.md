@@ -20,6 +20,27 @@ Minimum Android version for the APK is 6.0 (API 23). The listed phone models are
 
 La versión mínima del APK es Android 6.0 (API 23). Los modelos indicados son objetivos de diseño, no una lista certificada. Las funciones dependen de la versión de Android y de las restricciones del fabricante. Aún no se han confirmado pruebas físicas en estos modelos.
 
+## Additional potentially compatible phones / Otros teléfonos potencialmente compatibles
+
+These are examples of devices that may run the APK if their **installed Android version** meets the requirement. They are not certified or physically tested models. Some older variants shipped with an earlier Android version and require an update. The app is not restricted by manufacturer. 
+
+Estos son ejemplos de equipos que podrían ejecutar el APK si su **versión instalada de Android** cumple el requisito. No son modelos certificados ni probados físicamente. Algunas variantes antiguas necesitan actualizar Android. La aplicación no está restringida por fabricante.
+
+| Example models / Modelos de ejemplo | Requirement / Requisito |
+| --- | --- |
+| Samsung Galaxy J1 (2016), J2 (2016), J3 (2016/2017), J5/J7 (2015–2017), J2 Prime, J7 Prime | Android 6.0+ required |
+| Samsung Galaxy J2 Core, J4, J4 Core, J6, J8 | Android 6.0+ required |
+| Samsung Galaxy A01, A01 Core, A02, A03, A04, A05, A06, A10, A11, A12, A13, A14, A15, A20, A21s, A30, A50, A51, A52, A54, A55 | Android 6.0+ required |
+| Samsung Galaxy M10, M12, M20, M21, M31, M32; S6–S24; Note 8–20 families | Android 6.0+ required |
+| Motorola Moto E4, E5, E6, E7, E13, G4, G5, G6, G7, G8, G9, G Power, G54, G84, G85, G86 | Android 6.0+ required |
+| Xiaomi Redmi 4A, 5A, 6A, 7A, 8A, 9A, 10A, 12C; Redmi Note 5–13 families; POCO M3, X3, X5 | Android 6.0+ required |
+| Huawei Y5/Y6/Y7/Y9 (2018–2019), P20 Lite, P30 Lite; Nokia 1/2/3/5/6 series; LG K10 (2017), K40, K50 | Android 6.0+ required |
+| Google Pixel, OnePlus, OPPO, Realme, Vivo, Honor and other Android smartphones | Android 6.0+ required |
+
+On Android 14+, RAM management opens system options rather than closing other apps automatically. On older versions Android may ignore requests to close background processes. Hardware readings, widget behavior and file access depend on the system and manufacturer. See [Android platform restrictions](https://developer.android.com/about/versions/14/behavior-changes-all#kill-background-processes).
+
+En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
+
 ## v1.4 Beta 1
 
 - Eight selectable accent colors plus the original palette. The selected color is saved locally and applies to app controls and widget action/text. Widget progress tint follows the accent on Android 12+ and stays neutral on older versions.
