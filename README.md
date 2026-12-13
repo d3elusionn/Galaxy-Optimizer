@@ -1,10 +1,32 @@
 # Galaxy Optimizer
 
-Lightweight, adaptive Android maintenance and diagnostics for Samsung Galaxy devices. Developed with ChatGPT (GPT-6.2 by OpenAI).
+Lightweight, adaptive Android maintenance and diagnostics for Samsung Galaxy J2 Prime, J2 Core, A02, A11 and other compatible Android 6.0+ devices (including non-Samsung phones). Developed with ChatGPT (GPT-6.2 by OpenAI).
+
+Herramienta ligera de mantenimiento y diagnóstico para Samsung Galaxy J2 Prime, J2 Core, A02, A11 y otros dispositivos compatibles con Android 6.0 o superior, incluidas otras marcas.
 
 **[Changelog / Historial de cambios](CHANGELOG.md)** · **[Releases / Descargas](https://github.com/d3elusionn/Galaxy-Optimizer/releases)**
 
-## v1.3 Beta 1
+## Supported devices / Dispositivos compatibles
+
+| Device / Dispositivo | Minimum OS / Sistema mínimo de la app | Validation / Validación |
+| --- | --- | --- |
+| Samsung Galaxy J2 Prime (SM-G532 series) | Android 6.0 | Intended / Prevista |
+| Samsung Galaxy J2 Core (SM-J260 series) | Android 8.1 | Intended / Prevista |
+| Samsung Galaxy A02 (SM-A022 series) | Android 10 | Intended / Prevista |
+| Samsung Galaxy A11 (SM-A115 series) | Android 10 | Intended / Prevista |
+| Other Samsung Galaxy and other Android brands | Android 6.0+ | Potential / Potencial |
+
+Minimum Android version for the APK is 6.0 (API 23). The listed phone models are design targets, not a certified device list. Android version and OEM restrictions determine which features work. Physical tests on these models are not yet confirmed.
+
+La versión mínima del APK es Android 6.0 (API 23). Los modelos indicados son objetivos de diseño, no una lista certificada. Las funciones dependen de la versión de Android y de las restricciones del fabricante. Aún no se han confirmado pruebas físicas en estos modelos.
+
+## v1.4 Beta 1
+
+- Eight selectable accent colors plus the original palette. The selected color is saved locally and applies to app controls and widget action/text. Widget progress tint follows the accent on Android 12+ and stays neutral on older versions.
+- Color selection uses readable light/dark variants where supported.
+- Expanded bilingual device compatibility information.
+
+## v1.3 Beta 1 (retained features)
 
 - Native home-screen widget: used RAM, percentage, refresh and RAM management, plus battery level, temperature and used storage.
 - Widget values are snapshots updated manually, on app entry and by Android approximately every 30 minutes. No persistent service or continuous polling.
