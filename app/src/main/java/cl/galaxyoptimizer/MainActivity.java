@@ -75,7 +75,7 @@ public final class MainActivity extends Activity {
         text(p,profileName(),25,ACCENT,true);
         android.content.SharedPreferences prefs=getPreferences(MODE_PRIVATE);
         long applied=prefs.getLong("profile_last_run",0);
-        if(applied>0)text(p,tr("Última aplicación: ","Last applied: ")+android.text.format.DateFormat.getDateFormat(this).format(new Date(applied))+" · "+android.text.format.DateFormat.getTimeFormat(this).format(new Date(applied)),12,MUTED,false);
+        if(applied>0)text(p,tr("Último intento de aplicación: ","Last application attempt: ")+android.text.format.DateFormat.getDateFormat(this).format(new Date(applied))+" · "+android.text.format.DateFormat.getTimeFormat(this).format(new Date(applied)),12,MUTED,false);
         else text(p,tr("Selección guardada · sin registro de aplicación","Saved selection · no application record"),12,MUTED,false);
         space(p,10);
         text(p,tr("Ajustes actuales del sistema","Current system settings"),14,INK,true);
