@@ -75,7 +75,7 @@ public final class MainActivity extends Activity {
         button(body,tr("Tema claro","Light theme")+("claro".equals(theme)?tr(" · Activo"," · Active"):""),()->{theme="claro";save();palette();preferences();});
         button(body,tr("Color de acento","Accent color"),()->colorSettings());
         button(body,tr("Idioma","Language"),()->languageSettings());
-        text(body,tr("Galaxy Optimizer v1.4 Beta 1 · Desarrollada con ChatGPT (GPT-6.2).","Galaxy Optimizer v1.4 Beta 1 · Developed with ChatGPT (GPT-6.2)."),14,MUTED,false);
+        text(body,tr("Galaxy Optimizer v1.4 Beta 2 · Desarrollada con ChatGPT (GPT-6.2).","Galaxy Optimizer v1.4 Beta 2 · Developed with ChatGPT (GPT-6.2)."),14,MUTED,false);
     }
     private LinearLayout body;
     private String screen="home";
