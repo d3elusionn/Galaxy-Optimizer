@@ -3,6 +3,32 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.0-rc.3 — 2026-12-12
+
+### English
+
+**Added**
+- Smart Optimize: on-demand memory, storage, battery and thermal assessment with recommendations.
+- Protected Apps: saved exclusions enforced in Pulse's manual, quick, widget and profile RAM cleanup paths.
+- Restore Center: inspect and restore saved display and sync settings with confirmation.
+- Charging Monitor: net battery current, average current, voltage, estimated battery power, battery temperature and Android thermal status where supported.
+- Lite Mode: five-second monitor refresh, no live graph drawing or fun facts, simpler button feedback.
+
+**Limitations**
+- No new permissions, runtime dependencies or permanent background services. Sensor availability varies; net battery power is not charger power. Android controls actual process termination. Shizuku and other planned tools are not yet implemented. Physical tests pending.
+
+### Español
+
+**Añadido**
+- Smart Optimize: análisis bajo demanda de RAM, almacenamiento, batería y estado térmico, con recomendaciones.
+- Aplicaciones protegidas: exclusiones guardadas y comprobadas en las solicitudes de limpieza manual, rápida, del widget y de perfiles.
+- Centro de restauración: consultar y restaurar ajustes guardados de pantalla y sincronización con confirmación.
+- Monitor de carga: corriente neta y promedio, voltaje, potencia neta estimada, temperatura de batería y estado térmico de Android cuando están disponibles.
+- Modo ligero: actualización cada cinco segundos, sin dibujo de gráficos en vivo ni curiosidades, con respuesta visual de botones simplificada.
+
+**Limitaciones**
+- Sin permisos, dependencias adicionales ni servicios permanentes nuevos. Los sensores dependen del dispositivo; la potencia neta de batería no equivale a la potencia del cargador. Android controla el cierre de procesos. Shizuku y las demás herramientas previstas siguen pendientes. Pruebas físicas pendientes.
+
 ## v1.0-rc.2 — 2026-12-12
 
 ### English
