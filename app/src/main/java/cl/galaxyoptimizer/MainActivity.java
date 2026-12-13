@@ -63,33 +63,62 @@ public final class MainActivity extends Activity {
     }
     private String profileName(){return "autonomia".equals(profile)?tr("Autonomía","Battery life"):"rendimiento".equals(profile)?tr("Rendimiento","Performance"):tr("Equilibrio","Balanced");}
 
+
     private void profiles(){
-        base("profiles",tr("Perfiles","Profiles"),tr("Aplica acciones reales. No cambia la frecuencia del procesador ni fuerza el ahorro de energía.","Apply real actions. CPU clocks and battery saver are not forced."));
+        base("profiles",tr("Perfiles","Profiles"),tr("Acciones concretas y ajustes opcionales del sistema.","Real actions and optional system settings."));
+        final CheckBox system=new CheckBox(this);system.setText(tr("Aplicar también brillo y tiempo de pantalla (opcional)","Also apply brightness and screen timeout (optional)"));system.setTextColor(INK);system.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));body.addView(system);space(body,8);
         LinearLayout p=card();text(p,tr("Rendimiento","Performance"),20,INK,true);
-        text(p,tr("Solicita liberar RAM ahora y abre opciones de pantalla para ajustes manuales. No aumenta la potencia de la CPU.","Requests RAM cleanup now. Display options are available for manual adjustments. Does not increase CPU power."),14,MUTED,false);
-        button(p,tr("Aplicar rendimiento","Apply performance"),()->{profile="rendimiento";save();quickRam();});
-        button(p,tr("Ajustes de animaciones","Animation settings"),()->open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS,Settings.ACTION_DEVICE_INFO_SETTINGS));
-        p=card();text(p,tr("Equilibrio","Balanced"),20,INK,true);text(p,tr("Restaura el brillo anterior si Autonomía lo modificó. De lo contrario, no cambia el sistema.","Restores prior brightness if Battery life changed it. Otherwise no system changes."),14,MUTED,false);
-        button(p,tr("Aplicar equilibrio","Apply balanced"),()->applyBrightness(false));
-        p=card();text(p,tr("Autonomía","Battery life"),20,INK,true);text(p,tr("Reduce el brillo del sistema a un máximo de 35% y conserva el valor anterior. Requiere autorización de Android.","Reduces system brightness to at most 35% and saves the previous value. Android authorization is required."),14,MUTED,false);
-        button(p,tr("Aplicar autonomía","Apply battery life"),()->applyBrightness(true));button(p,tr("Ahorro de batería del sistema","System battery saver"),()->open(Settings.ACTION_BATTERY_SAVER_SETTINGS,Settings.ACTION_SETTINGS));
+        text(p,tr("Solicita limpieza de RAM y caché propia. Opcional: brillo al menos 60% y pantalla 60 s. No aumenta la velocidad de CPU.","Requests RAM cleanup and own-cache cleanup. Optional: brightness at least 60% and 60 s timeout. Does not boost CPU speed."),14,MUTED,false);
+        primary(p,tr("Aplicar rendimiento","Apply performance"),()->applyProfile("rendimiento",system.isChecked()));
+        actionTile(p,"display",tr("Animaciones","Animations"),tr("Ajustes manuales del sistema","Manual system settings"),()->open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS,Settings.ACTION_DEVICE_INFO_SETTINGS));
+        p=card();text(p,tr("Equilibrio","Balanced"),20,INK,true);
+        text(p,tr("Restaura brillo, modo automático y tiempo de pantalla guardados. No fuerza cierres.","Restores saved brightness, auto mode and screen timeout. No process cleanup."),14,MUTED,false);
+        primary(p,tr("Aplicar equilibrio","Apply balanced"),()->applyProfile("equilibrio",true));
+        p=card();text(p,tr("Autonomía","Battery life"),20,INK,true);
+        text(p,tr("Opcional: brillo máximo 35%, pantalla 30 s. El ahorro de batería se activa en los ajustes de Android.","Optional: brightness at most 35%, 30 s timeout. Enable battery saver in Android settings."),14,MUTED,false);
+        primary(p,tr("Aplicar autonomía","Apply battery life"),()->applyProfile("autonomia",system.isChecked()));
+        actionTile(p,"battery",tr("Ahorro de batería","Battery saver"),tr("Ajustes del sistema","System settings"),()->open(Settings.ACTION_BATTERY_SAVER_SETTINGS,Settings.ACTION_SETTINGS));
         text(body,tr("Última selección: ","Last selection: ")+profileName(),14,ACCENT,true);
     }
-    private void applyBrightness(boolean saving){
-        android.content.SharedPreferences prefs=getPreferences(MODE_PRIVATE);
-        if(!saving&&!prefs.contains("original_brightness")){profile="equilibrio";save();toast(tr("No hay brillo anterior para restaurar.","No prior brightness to restore."));profiles();return;}
-        if(!Settings.System.canWrite(this)){new AlertDialog.Builder(this).setTitle(tr("Permiso de ajustes","Settings permission")).setMessage(tr("Autoriza modificar ajustes del sistema para cambiar o restaurar el brillo. Después vuelve y pulsa Aplicar otra vez.","Allow modifying system settings to change or restore brightness. Then return and tap Apply again.")).setNegativeButton(tr("Cancelar","Cancel"),null).setPositiveButton(tr("Abrir ajustes","Open settings"),(d,w)->{try{startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,Uri.parse("package:"+getPackageName())));}catch(Exception e){toast(tr("No disponible","Unavailable"));}}).show();return;}
+    private boolean applyProfileSettings(String id){
+        android.content.SharedPreferences prefs=getPreferences(MODE_PRIVATE);boolean restore="equilibrio".equals(id);
+        if(restore&&!prefs.contains("original_brightness"))return true;
+        if(!Settings.System.canWrite(this)){
+            new AlertDialog.Builder(this).setTitle(tr("Permiso de ajustes","Settings permission")).setMessage(tr("Autoriza modificar ajustes para aplicar o restaurar brillo y tiempo de pantalla. Después vuelve y aplica el perfil.","Allow modifying system settings to apply or restore brightness and timeout. Return and apply the profile.")).setNegativeButton(tr("Cancelar","Cancel"),null).setPositiveButton(tr("Abrir ajustes","Open settings"),(d,w)->{try{startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS,Uri.parse("package:"+getPackageName())));}catch(Exception e){toast(tr("No disponible","Unavailable"));}}).show();return false;
+        }
         try{
-            int old=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS,128),mode=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS_MODE,0);
-            int target=saving?Math.min(old,89):prefs.getInt("original_brightness",old);
-            int targetMode=saving?Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL:prefs.getInt("original_brightness_mode",mode);
-            if(saving&&!prefs.contains("original_brightness"))prefs.edit().putInt("original_brightness",old).putInt("original_brightness_mode",mode).apply();
+            int old=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS,128),mode=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS_MODE,0),timeout=Settings.System.getInt(getContentResolver(),Settings.System.SCREEN_OFF_TIMEOUT,30000);
+            if(!restore&&!prefs.contains("original_brightness"))prefs.edit().putInt("original_brightness",old).putInt("original_brightness_mode",mode).putInt("original_timeout",timeout).apply();
+            int target=restore?prefs.getInt("original_brightness",old):"autonomia".equals(id)?Math.min(old,89):Math.max(old,153);
+            int targetMode=restore?prefs.getInt("original_brightness_mode",mode):0;
+            int targetTimeout=restore?prefs.getInt("original_timeout",timeout):"autonomia".equals(id)?Math.min(timeout,30000):60000;
             boolean a=Settings.System.putInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS_MODE,0);
             boolean b=Settings.System.putInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS,target);
             boolean c=Settings.System.putInt(getContentResolver(),Settings.System.SCREEN_BRIGHTNESS_MODE,targetMode);
-            if(a&&b&&c){profile=saving?"autonomia":"equilibrio";save();if(!saving)prefs.edit().remove("original_brightness").remove("original_brightness_mode").apply();toast(saving?tr("Brillo ajustado.","Brightness adjusted."):tr("Brillo restaurado.","Brightness restored."));}
-            else toast(tr("Android no aplicó todos los cambios.","Android did not apply all changes."));
-        }catch(Exception e){toast(tr("No se pudo cambiar el brillo.","Could not change brightness."));}profiles();
+            boolean d=Settings.System.putInt(getContentResolver(),Settings.System.SCREEN_OFF_TIMEOUT,targetTimeout);
+            if(a&&b&&c&&d){if(restore)prefs.edit().remove("original_brightness").remove("original_brightness_mode").remove("original_timeout").apply();return true;}
+        }catch(Exception ignored){}
+        toast(tr("No se aplicaron todos los ajustes.","Not all settings were applied."));return false;
+    }
+    private void applyProfile(String id,boolean changeSettings){
+        if(changeSettings&&!applyProfileSettings(id))return;
+        profile=id;save();
+        base("profileResult",profileName(),tr("Resultado de las acciones","Action results"));
+        text(body,changeSettings?tr("Ajustes de pantalla aplicados o restaurados cuando correspondía.","Display settings applied or restored when applicable."):tr("No se cambiaron ajustes del sistema.","No system settings were changed."),14,MUTED,false);
+        if(!"rendimiento".equals(id)){button(body,tr("Volver a perfiles","Back to profiles"),()->profiles());return;}
+        final long before=availableRam();final int gen=generation;
+        text(body,tr("RAM disponible antes: ","Available RAM before: ")+bytes(before),16,INK,true);
+        new Thread(()->{int requests=OptimizerWidget.requestCleanup(this);long removed=0;
+            File[] entries=getCacheDir().listFiles();if(entries!=null)for(File entry:entries){try{removed+=clearOwnCacheFile(entry,getCacheDir());}catch(Exception ignored){}}
+            try{Thread.sleep(1000);}catch(InterruptedException e){Thread.currentThread().interrupt();}
+            final long deleted=removed,after=availableRam();
+            runOnUiThread(()->{if(gen!=generation||isFinishing())return;LinearLayout p=card();text(p,tr("RAM disponible después","Available RAM after"),14,MUTED,false);text(p,bytes(after),26,ACCENT,true);text(p,tr("Solicitudes de cierre: ","Cleanup requests: ")+requests,14,INK,false);text(p,tr("Caché propia eliminada: ","Own cache deleted: ")+bytes(deleted),14,INK,false);text(p,tr("La mejora depende de Android.","Improvement depends on Android."),13,MUTED,false);button(body,tr("Volver a perfiles","Back to profiles"),()->profiles());OptimizerWidget.refresh(this);});
+        }).start();
+    }
+    private long clearOwnCacheFile(File entry,File root)throws java.io.IOException{
+        if(!entry.getCanonicalPath().startsWith(root.getCanonicalPath()+File.separator))return 0;
+        if(entry.isDirectory()){long n=0;File[] children=entry.listFiles();if(children!=null)for(File child:children)n+=clearOwnCacheFile(child,root);entry.delete();return n;}
+        long n=entry.length();return entry.delete()?n:0;
     }
     private void preferences(){
         base("preferences",tr("Ajustes","Settings"),tr("Personaliza tu experiencia","Customize your experience"));
@@ -102,7 +131,7 @@ public final class MainActivity extends Activity {
         actionTile(p,"specs",tr("Widget de inicio","Home screen widget"),tr("Configura el acceso directo","Configure the shortcut"),()->widgetSettings());
         actionTile(p,"maintenance",tr("Perfiles de optimización","Optimization profiles"),profileName(),()->profiles());
         actionTile(p,"system",tr("Guía de optimización","Optimization guide"),tr("Recomendaciones y ajustes","Recommendations and settings"),()->guide());
-        text(body,"Galaxy Optimizer v1.5 Beta 2",13,MUTED,true);
+        text(body,"Galaxy Optimizer v1.5 Beta 3",13,MUTED,true);
         text(body,tr("Desarrollada con ChatGPT (GPT-6.2).","Developed with ChatGPT (GPT-6.2)."),12,MUTED,false);
     }
     private LinearLayout body;
@@ -158,14 +187,14 @@ public final class MainActivity extends Activity {
         Glyph(String k,int c){super(MainActivity.this);key=k;color=c;setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);}
         @Override protected void onDraw(android.graphics.Canvas canvas){
             super.onDraw(canvas);float scale=Math.max(0,Math.min(getWidth()-getPaddingLeft()-getPaddingRight(),getHeight()-getPaddingTop()-getPaddingBottom()))/24f;canvas.save();canvas.translate((getWidth()-24*scale)/2f,(getHeight()-24*scale)/2f);canvas.scale(scale,scale);
-            android.graphics.Paint p=new android.graphics.Paint(3);p.setColor(color);p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(1.8f);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+            android.graphics.Paint p=new android.graphics.Paint(3);p.setColor(color);p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(1.5f);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setStrokeJoin(android.graphics.Paint.Join.ROUND);
             android.graphics.Path a=new android.graphics.Path();
             switch(key){
                 case "home":a.moveTo(3,11);a.lineTo(12,3);a.lineTo(21,11);a.moveTo(5,10);a.lineTo(5,20);a.lineTo(10,20);a.lineTo(10,14);a.lineTo(14,14);a.lineTo(14,20);a.lineTo(19,20);a.lineTo(19,10);break;
                 case "maintenance":a.moveTo(4,16);a.lineTo(11,9);a.lineTo(15,13);a.lineTo(8,20);a.close();a.moveTo(14,3);a.lineTo(14,7);a.moveTo(12,5);a.lineTo(16,5);a.moveTo(20,8);a.lineTo(20,12);a.moveTo(18,10);a.lineTo(22,10);break;
                 case "specs":case "display":canvas.drawRoundRect(6,2,18,22,3,3,p);canvas.drawLine(10,18,14,18,p);break;
-                case "preferences":case "system":canvas.drawCircle(12,12,3,p);canvas.drawCircle(12,12,8,p);for(int j=0;j<8;j++){double rad=j*Math.PI/4;canvas.drawLine(12+(float)Math.cos(rad)*8,12+(float)Math.sin(rad)*8,12+(float)Math.cos(rad)*10.5f,12+(float)Math.sin(rad)*10.5f,p);}break;
-                case "cpu":case "ram":canvas.drawRoundRect(5,5,19,19,3,3,p);canvas.drawRoundRect(9,9,15,15,1,1,p);for(int j=8;j<=16;j+=4){canvas.drawLine(j,2,j,5,p);canvas.drawLine(j,19,j,22,p);canvas.drawLine(2,j,5,j,p);canvas.drawLine(19,j,22,j,p);}break;
+                case "preferences":case "system":canvas.drawCircle(12,12,3,p);canvas.drawCircle(12,12,8,p);for(int j=0;j<4;j++){double rad=j*Math.PI/2;canvas.drawLine(12+(float)Math.cos(rad)*8,12+(float)Math.sin(rad)*8,12+(float)Math.cos(rad)*10.5f,12+(float)Math.sin(rad)*10.5f,p);}break;
+                case "cpu":case "ram":canvas.drawRoundRect(5,5,19,19,3,3,p);for(int j=8;j<=16;j+=8){canvas.drawLine(j,2,j,5,p);canvas.drawLine(j,19,j,22,p);canvas.drawLine(2,j,5,j,p);canvas.drawLine(19,j,22,j,p);}break;
                 case "storage":canvas.drawRoundRect(3,5,21,19,3,3,p);canvas.drawLine(3,14,21,14,p);canvas.drawCircle(17,16.5f,0.7f,p);break;
                 case "battery":canvas.drawRoundRect(5,6,19,19,3,3,p);canvas.drawLine(10,3,14,3,p);canvas.drawLine(9,12,15,12,p);break;
                 default:canvas.drawCircle(12,12,8,p);
@@ -209,7 +238,7 @@ public final class MainActivity extends Activity {
         LinearLayout labels=new LinearLayout(this);labels.setOrientation(LinearLayout.VERTICAL);LinearLayout.LayoutParams ll=new LinearLayout.LayoutParams(0,-2,1f);ll.leftMargin=dp(12);ll.rightMargin=dp(6);row.addView(labels,ll);text(labels,title,15,INK,true);text(labels,subtitle,12,MUTED,false);
         TextView arrow=text(row,"›",22,MUTED,false);arrow.setLayoutParams(new LinearLayout.LayoutParams(dp(16),-2));row.setMinimumHeight(dp(60));row.setContentDescription(title+", "+subtitle);row.setFocusable(true);row.setOnClickListener(v->run.run());
     }
-    private String bytes(long x){if(x<0)return tr("Desconocido","Unknown");if(x>=1024L*MB)return String.format(Locale.US,"%.2f GiB",x/(1024.0*MB));if(x>=MB)return String.format(Locale.US,"%.0f MiB",x/(double)MB);return String.format(Locale.US,"%.0f KiB",x/1024.0);}
+    private String bytes(long x){if(x<0)return tr("Desconocido","Unknown");if(x>=1000000000L)return String.format(Locale.getDefault(),"%.2f GB",x/1000000000.0);if(x>=1000000L)return String.format(Locale.getDefault(),"%.0f MB",x/1000000.0);return String.format(Locale.getDefault(),"%.0f KB",x/1000.0);}
     private int pct(long a,long b){return b<=0?0:(int)Math.min(100,Math.max(0,Math.round(100.0*a/b)));}
 
 
@@ -299,6 +328,12 @@ public final class MainActivity extends Activity {
         summaryTile(r,tr("Sistema","System"),"Android "+Build.VERSION.RELEASE,Build.MANUFACTURER+" "+Build.MODEL,"system",true);
         button(body,tr("Actualizar información","Refresh information"),()->specs());
     }
+
+    private void selectionTools(LinearLayout parent,List<CheckBox> boxes){
+        LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);parent.addView(row,new LinearLayout.LayoutParams(-1,-2));
+        for(int i=0;i<2;i++){final boolean all=i==0;Button b=new Button(this);b.setAllCaps(false);b.setText(all?tr("Seleccionar todo","Select all"):tr("Deseleccionar todo","Clear all"));b.setTextSize(12);b.setTextColor(ACCENT);b.setBackground(touchSurface(blendColor(PANEL,ACCENT,12),12));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(48),1);lp.setMargins(dp(2),dp(4),dp(2),dp(4));row.addView(b,lp);b.setOnClickListener(v->{for(CheckBox cb:boxes)if(cb.isEnabled())cb.setChecked(all);});}
+    }
+
     private void widgetSettings(){
         base("widget",tr("Widget de inicio","Home screen widget"),tr("Mantén pulsada una zona vacía de tu pantalla de inicio, abre Widgets y añade el optimizador.","Long-press an empty area on your home screen, open Widgets and add the optimizer."));
         text(body,tr("La RAM se actualiza al tocar ↻ y aproximadamente cada 30 minutos, según Android.","RAM updates when tapping ↻ and approximately every 30 minutes, subject to Android."),14,MUTED,false);
@@ -311,7 +346,7 @@ public final class MainActivity extends Activity {
         });
         button(body,tr("Usar selección automática","Use automatic selection"),()->{OptimizerWidget.save(this,Collections.emptySet());widgetSettings();});
         try{PackageManager pm=getPackageManager();List<ApplicationInfo> apps=userApps();if(apps.isEmpty())text(body,tr("No hay aplicaciones seleccionables.","No selectable apps."),14,MUTED,false);
-            for(ApplicationInfo a:apps){CheckBox cb=new CheckBox(this);cb.setText(a.loadLabel(pm));cb.setTextColor(INK);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));cb.setPadding(dp(4),dp(6),dp(4),dp(6));cb.setChecked(chosen.contains(a.packageName));body.addView(cb);cb.setOnCheckedChangeListener((v,checked)->{if(checked)chosen.add(a.packageName);else chosen.remove(a.packageName);});}
+            final ArrayList<CheckBox> boxes=new ArrayList<>();selectionTools(body,boxes);for(ApplicationInfo a:apps){CheckBox cb=new CheckBox(this);boxes.add(cb);cb.setText(a.loadLabel(pm));cb.setTextColor(INK);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));cb.setPadding(dp(4),dp(6),dp(4),dp(6));cb.setChecked(chosen.contains(a.packageName));body.addView(cb);cb.setOnCheckedChangeListener((v,checked)->{if(checked)chosen.add(a.packageName);else chosen.remove(a.packageName);});}
         }catch(Exception e){text(body,tr("No fue posible consultar las aplicaciones.","Could not query apps."),14,MUTED,false);}
     }
     private boolean routeWidget(Intent i){
@@ -464,7 +499,7 @@ public final class MainActivity extends Activity {
             new AlertDialog.Builder(this).setTitle(tr("¿Cerrar procesos en segundo plano?","Close background processes?")).setMessage(tr("Se solicitará a Android cerrar procesos en segundo plano de ","Android will be asked to close background processes for ")+targets.size()+tr(" aplicaciones. No se garantiza que haya procesos activos ni que se libere RAM."," apps. Active processes or freed RAM are not guaranteed.")).setNegativeButton(tr("Cancelar","Cancel"),null).setPositiveButton(tr("Continuar","Continue"),(d,w)->runRam(targets)).show();
         });
         try{PackageManager pm=getPackageManager();List<ApplicationInfo> apps=userApps();if(apps.isEmpty())text(body,tr("No se encontraron aplicaciones seleccionables.","No selectable apps found."),14,MUTED,false);
-            for(ApplicationInfo a:apps){CheckBox cb=new CheckBox(this);cb.setText(a.loadLabel(pm));cb.setTextColor(INK);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));cb.setPadding(dp(4),dp(6),dp(4),dp(6));body.addView(cb);cb.setOnCheckedChangeListener((v,checked)->{if(checked)chosen.add(a);else chosen.remove(a);status.setText(chosen.size()+tr(" aplicaciones seleccionadas"," apps selected"));});}
+            final ArrayList<CheckBox> boxes=new ArrayList<>();selectionTools(body,boxes);for(ApplicationInfo a:apps){CheckBox cb=new CheckBox(this);boxes.add(cb);cb.setText(a.loadLabel(pm));cb.setTextColor(INK);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));cb.setPadding(dp(4),dp(6),dp(4),dp(6));body.addView(cb);cb.setOnCheckedChangeListener((v,checked)->{if(checked)chosen.add(a);else chosen.remove(a);status.setText(chosen.size()+tr(" aplicaciones seleccionadas"," apps selected"));});}
         }catch(Exception e){text(body,tr("No fue posible consultar las aplicaciones.","Could not query apps."),14,MUTED,false);}
     }
     private void runRam(List<ApplicationInfo> apps){
@@ -569,6 +604,6 @@ public final class MainActivity extends Activity {
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==PICK_FOLDER&&result==RESULT_OK&&data!=null&&data.getData()!=null){selectedTree=data.getData();scan(selectedTree);}}
     private static final class Doc{String id,name;long size;int flags;Doc(String i,String n,long s,int f){id=i;name=n;size=s;flags=f;}}
     private void scan(Uri tree){base("files",cleanupScan?tr("APK y temporales","APKs and temporary files"):tr("Archivos grandes","Large files"),tr("Solo se revisa la carpeta que seleccionaste. Ningún archivo está marcado inicialmente.","Only the selected folder is scanned. No files are initially selected."));selectedDocs.clear();final boolean candidates=cleanupScan;text(body,candidates?tr("Buscando APK y posibles temporales…","Finding APKs and possible temporary files…"):tr("Analizando archivos de 5 MB o más…","Scanning files of 5 MB or larger…"),14,MUTED,false);final int gen=generation;
-        new Thread(()->{ArrayList<Doc> found=new ArrayList<>();ArrayDeque<String> pending=new ArrayDeque<>();HashSet<String> seen=new HashSet<>();int visited=0;boolean partial=false;try{pending.add(DocumentsContract.getTreeDocumentId(tree));while(!pending.isEmpty()&&visited<3000){if(gen!=generation)return;String parent=pending.removeFirst();if(!seen.add(parent))continue;Uri children=DocumentsContract.buildChildDocumentsUriUsingTree(tree,parent);String[] columns={DocumentsContract.Document.COLUMN_DOCUMENT_ID,DocumentsContract.Document.COLUMN_DISPLAY_NAME,DocumentsContract.Document.COLUMN_MIME_TYPE,DocumentsContract.Document.COLUMN_SIZE,DocumentsContract.Document.COLUMN_FLAGS};try(Cursor cursor=getContentResolver().query(children,columns,null,null,null)){if(cursor==null){partial=true;continue;}while(cursor.moveToNext()){if(gen!=generation)return;if(visited>=3000){partial=true;break;}visited++;String id=cursor.getString(0),name=cursor.getString(1),mime=cursor.getString(2);if(id==null)continue;if(DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)){pending.addLast(id);continue;}long size=cursor.isNull(3)?-1:cursor.getLong(3);if(size>=0&&(candidates?isCleanupCandidate(name):size>=5*MB))found.add(new Doc(id,name==null?tr("Archivo","File"):name,size,cursor.getInt(4)));}}catch(Exception ex){partial=true;}}if(!pending.isEmpty())partial=true;}catch(Exception e){partial=true;}Collections.sort(found,(a,b)->Long.compare(b.size,a.size));final boolean incomplete=partial;final int count=visited;runOnUiThread(()->{if(gen!=generation||isFinishing())return;body.removeViewAt(body.getChildCount()-1);text(body,count+tr(" elementos revisados · "," items scanned · ")+found.size()+tr(" coincidencias"," matches"),14,INK,true);if(incomplete)text(body,tr("Revisión parcial: límite de 3000 elementos o acceso restringido.","Partial scan: 3,000-item limit or restricted access."),13,MUTED,false);if(found.isEmpty())text(body,tr("No se encontraron archivos que coincidan.","No matching files found."),14,MUTED,false);if(found.size()>100)text(body,tr("Se muestran los 100 archivos más grandes.","Showing the 100 largest files."),13,MUTED,false);if(candidates)text(body,tr("Los instaladores APK pueden ser respaldos útiles. Los temporales pueden estar en uso. Revisa antes de eliminar.","APK installers may be useful backups. Temporary files may be in use. Review before deleting."),14,MUTED,false);final TextView selected=text(body,tr("0 seleccionados","0 selected"),14,ACCENT,true);button(body,tr("Eliminar seleccionados","Delete selected"),()->bulkDelete(tree,found));for(int i=0;i<Math.min(100,found.size());i++){Doc doc=found.get(i);CheckBox cb=new CheckBox(this);cb.setText(doc.name+" · "+bytes(doc.size));cb.setTextColor(INK);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));cb.setEnabled((doc.flags&DocumentsContract.Document.FLAG_SUPPORTS_DELETE)!=0);body.addView(cb);cb.setOnCheckedChangeListener((v,checked)->{if(checked)selectedDocs.add(doc.id);else selectedDocs.remove(doc.id);long sum=0;for(Doc item:found)if(selectedDocs.contains(item.id))sum+=item.size;selected.setText(selectedDocs.size()+tr(" seleccionados · "," selected · ")+bytes(sum));});button(body,tr("Revisar archivo","Review file"),()->document(tree,doc));}button(body,tr("Elegir otra carpeta","Choose another folder"),()->pick());});}).start();}
+        new Thread(()->{ArrayList<Doc> found=new ArrayList<>();ArrayDeque<String> pending=new ArrayDeque<>();HashSet<String> seen=new HashSet<>();int visited=0;boolean partial=false;try{pending.add(DocumentsContract.getTreeDocumentId(tree));while(!pending.isEmpty()&&visited<3000){if(gen!=generation)return;String parent=pending.removeFirst();if(!seen.add(parent))continue;Uri children=DocumentsContract.buildChildDocumentsUriUsingTree(tree,parent);String[] columns={DocumentsContract.Document.COLUMN_DOCUMENT_ID,DocumentsContract.Document.COLUMN_DISPLAY_NAME,DocumentsContract.Document.COLUMN_MIME_TYPE,DocumentsContract.Document.COLUMN_SIZE,DocumentsContract.Document.COLUMN_FLAGS};try(Cursor cursor=getContentResolver().query(children,columns,null,null,null)){if(cursor==null){partial=true;continue;}while(cursor.moveToNext()){if(gen!=generation)return;if(visited>=3000){partial=true;break;}visited++;String id=cursor.getString(0),name=cursor.getString(1),mime=cursor.getString(2);if(id==null)continue;if(DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)){pending.addLast(id);continue;}long size=cursor.isNull(3)?-1:cursor.getLong(3);if(size>=0&&(candidates?isCleanupCandidate(name):size>=5*MB))found.add(new Doc(id,name==null?tr("Archivo","File"):name,size,cursor.getInt(4)));}}catch(Exception ex){partial=true;}}if(!pending.isEmpty())partial=true;}catch(Exception e){partial=true;}Collections.sort(found,(a,b)->Long.compare(b.size,a.size));final boolean incomplete=partial;final int count=visited;runOnUiThread(()->{if(gen!=generation||isFinishing())return;body.removeViewAt(body.getChildCount()-1);text(body,count+tr(" elementos revisados · "," items scanned · ")+found.size()+tr(" coincidencias"," matches"),14,INK,true);if(incomplete)text(body,tr("Revisión parcial: límite de 3000 elementos o acceso restringido.","Partial scan: 3,000-item limit or restricted access."),13,MUTED,false);if(found.isEmpty())text(body,tr("No se encontraron archivos que coincidan.","No matching files found."),14,MUTED,false);if(found.size()>100)text(body,tr("Se muestran los 100 archivos más grandes.","Showing the 100 largest files."),13,MUTED,false);if(candidates)text(body,tr("Los instaladores APK pueden ser respaldos útiles. Los temporales pueden estar en uso. Revisa antes de eliminar.","APK installers may be useful backups. Temporary files may be in use. Review before deleting."),14,MUTED,false);final TextView selected=text(body,tr("0 seleccionados","0 selected"),14,ACCENT,true);button(body,tr("Eliminar seleccionados","Delete selected"),()->bulkDelete(tree,found));final ArrayList<CheckBox> boxes=new ArrayList<>();selectionTools(body,boxes);for(int i=0;i<Math.min(100,found.size());i++){Doc doc=found.get(i);CheckBox cb=new CheckBox(this);boxes.add(cb);cb.setText(doc.name+" · "+bytes(doc.size));cb.setTextColor(INK);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(ACCENT));cb.setEnabled((doc.flags&DocumentsContract.Document.FLAG_SUPPORTS_DELETE)!=0);body.addView(cb);cb.setOnCheckedChangeListener((v,checked)->{if(checked)selectedDocs.add(doc.id);else selectedDocs.remove(doc.id);long sum=0;for(Doc item:found)if(selectedDocs.contains(item.id))sum+=item.size;selected.setText(selectedDocs.size()+tr(" seleccionados · "," selected · ")+bytes(sum));});button(body,tr("Revisar archivo","Review file"),()->document(tree,doc));}button(body,tr("Elegir otra carpeta","Choose another folder"),()->pick());});}).start();}
     private void document(Uri tree,Doc doc){Uri uri=DocumentsContract.buildDocumentUriUsingTree(tree,doc.id);AlertDialog.Builder b=new AlertDialog.Builder(this).setTitle(doc.name).setMessage(tr("Tamaño: ","Size: ")+bytes(doc.size)+tr("\nPuedes abrirlo para comprobar su contenido antes de eliminarlo.","\nOpen the file to check its contents before deleting.")).setNegativeButton(tr("Cancelar","Cancel"),null).setNeutralButton(tr("Abrir","Open"),(d,w)->{try{String type=getContentResolver().getType(uri);Intent i=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,type==null?"*/*":type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);startActivity(i);}catch(Exception e){toast(tr("No se pudo abrir el archivo.","Could not open the file."));}});if((doc.flags&DocumentsContract.Document.FLAG_SUPPORTS_DELETE)!=0)b.setPositiveButton(tr("Eliminar…","Delete…"),(d,w)->new AlertDialog.Builder(this).setTitle(tr("¿Eliminar definitivamente?","Delete permanently?")).setMessage(doc.name+tr("\nLa eliminación puede ser irreversible.","\nDeletion may be irreversible.")).setNegativeButton(tr("Cancelar","Cancel"),null).setPositiveButton(tr("Eliminar","Delete"),(a,c)->{try{if(DocumentsContract.deleteDocument(getContentResolver(),uri)){toast(tr("Archivo eliminado.","File deleted."));scan(tree);}else toast(tr("No se pudo eliminar.","Could not delete."));}catch(Exception e){toast(tr("No hay permiso para eliminar el archivo.","Permission to delete the file was denied."));}}).show());b.show();}
 }
