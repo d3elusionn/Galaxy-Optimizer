@@ -1,8 +1,10 @@
-# Galaxy Optimizer
+# Pulse
 
-Lightweight, adaptive Android maintenance and diagnostics for Samsung Galaxy J2 Prime, J2 Core, A02, A11 and other compatible Android 6.0+ devices (including non-Samsung phones). Developed with ChatGPT (GPT-6.2 by OpenAI).
+Android maintenance, hardware diagnostics and device monitoring. Formerly Galaxy Optimizer. Designed for compatible devices across manufacturers running Android 6.0 or later. Developed with ChatGPT (GPT-6.2 by OpenAI).
 
-Herramienta ligera de mantenimiento y diagnóstico para Samsung Galaxy J2 Prime, J2 Core, A02, A11 y otros dispositivos compatibles con Android 6.0 o superior, incluidas otras marcas.
+Mantenimiento, diagnóstico de hardware y monitorización de Android. Antes Galaxy Optimizer. Compatible con dispositivos de distintas marcas que ejecuten Android 6.0 o superior.
+
+**Release candidate 1:** the app keeps the legacy application ID `cl.galaxyoptimizer` to support updates when signing keys match. It is not yet a stable release. The project repository retains its historical URL.
 
 **[Changelog / Historial de cambios](CHANGELOG.md)** · **[Releases / Descargas](https://github.com/d3elusionn/Galaxy-Optimizer/releases)**
 
@@ -41,7 +43,17 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
-## v1.5 Beta 11
+## Pulse v1.0 RC 1
+
+- New universal Pulse identity, minimal waveform launcher icon and Tools navigation.
+- Foreground live monitor: RAM usage and battery temperature charts, battery charge, charger state and free storage. Up to 60 samples in memory, refreshed every two seconds only while the monitor is visible.
+- Device diagnostics: five-color screen area, touch coverage grid, short audio tone, haptic feedback request and sensor inventory. These are manual checks, not certified hardware tests.
+- Gaming and custom profiles: configurable brightness (10–100%), screen timeout and optional sync pause, with read-back results and Balanced restoration. Gaming uses a five-minute timeout and requests background cleanup on supported Android versions. No FPS boost or CPU overclock claims.
+- Battery Lab shortcut, About Pulse and local privacy disclosure.
+- No new permissions or dependencies. Advanced Shizuku integration, persistent statistics, advanced duplicate cleaner, benchmarks, network diagnostics and permanent signing are not implemented in RC 1.
+- Physical tests on supported Android versions and stable signing are required before 1.0 final. This prerelease uses a debug signing key; an existing installation may require uninstalling if the signing keys differ.
+
+## v1.5 Beta 11 (Galaxy Optimizer historical release)
 
 - Expanded offline SoC name resolver for Qualcomm Snapdragon, MediaTek Dimensity/Helio, Samsung Exynos and Google Tensor identifiers. Uses the reported commercial name when present, known chip aliases, and verified model information to resolve selected shared identifiers.
 - Moto G86 / G86 Power with MT6878 resolves to MediaTek Dimensity 7300. Other devices sharing a chip identifier are shown as a processor family when the exact variant cannot be established. Unknown commercial names remain explicitly unavailable; raw identifiers are preserved.
