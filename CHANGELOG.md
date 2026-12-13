@@ -3,6 +3,26 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.0-rc.2 — 2026-12-12
+
+### English
+
+**Added**
+- Current profile indicator in Home, Tools, Profiles, Custom Profile and profile results.
+- Selected profile highlighting and quick access to change profiles.
+- Last application attempt timestamp and actual Android brightness, timeout, sync and battery saver settings. Refresh status on reopening or manually in Profiles.
+- Clearly distinguishes saved selection from actual system state.
+
+### Español
+
+**Añadido**
+- Indicador del perfil actual en Inicio, Herramientas, Perfiles, Perfil personalizado y resultados.
+- Perfil seleccionado destacado y acceso rápido para cambiarlo.
+- Fecha y hora del último intento de aplicación, brillo, tiempo de pantalla, sincronización y ahorro de batería reales. Actualización al volver a abrir el apartado o manualmente en Perfiles.
+- Distinción entre selección guardada y estado real de Android.
+
+No new permissions / Sin permisos nuevos. Physical testing pending / Pruebas físicas pendientes.
+
 ## v1.0-rc.1 — 2026-12-12
 
 ### English
