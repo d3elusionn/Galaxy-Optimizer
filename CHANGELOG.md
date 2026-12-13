@@ -3,6 +3,34 @@
 All notable changes are documented here in reverse chronological order.
 Todos los cambios relevantes se documentan aquí, de la versión más reciente a la más antigua.
 
+## v1.5-beta.1 — 2026-12-12
+
+### English
+
+**Changed**
+- Reorganized Home, Clean, Device and Settings navigation with direct RAM cleanup.
+- Smaller resizable widget, centered content, rounded button and height-adaptive extra readings.
+- One-tap requests to close eligible background processes on Android 6–13, with optional custom app selection. Automatic exclusions are best-effort; Android decides which processes close.
+- Actual before/after free RAM and request count; visible failure status.
+- Friendly SoC names including Qualcomm Snapdragon 450 (SDM450) and Samsung Exynos 7570; raw chip identifier, OS ABIs and explicit binary memory units.
+- Performance profile requests RAM cleanup; battery-life profile optionally reduces system brightness with permission; balanced restores the saved brightness. No CPU clock or battery-saver override.
+
+**Known limitations**
+- Closing background processes may interrupt work and notifications, and does not guarantee increased free RAM. Android 14+ opens management. Widget dimensions depend on the launcher. Physical tests of this beta are pending.
+
+### Español
+
+**Cambios**
+- Navegación Inicio, Limpieza, Equipo y Ajustes, con acción directa de RAM.
+- Widget más pequeño y redimensionable, contenido centrado, botón redondeado y métricas adicionales adaptadas a su altura.
+- Solicitudes de cierre de procesos secundarios con un toque en Android 6–13, con lista personalizada opcional. Exclusiones automáticas aproximadas; Android decide qué procesos cierra.
+- RAM disponible antes y después, número de solicitudes y aviso si falla.
+- Nombres comerciales de SoC conocidos, incluido Qualcomm Snapdragon 450 (SDM450) y Samsung Exynos 7570; identificador original, ABI del sistema y unidades binarias explícitas.
+- Rendimiento solicita liberar RAM; Autonomía reduce el brillo con permiso; Equilibrio restaura el brillo guardado. No se altera la frecuencia de CPU ni se fuerza ahorro de batería.
+
+**Limitaciones**
+- El cierre de procesos puede interrumpir tareas y notificaciones, y no garantiza liberar RAM. Android 14+ abre gestión. Las dimensiones dependen del launcher. Pruebas físicas pendientes.
+
 ## v1.4-beta.2 — 2026-12-12
 
 ### English
