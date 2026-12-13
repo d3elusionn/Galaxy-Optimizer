@@ -41,7 +41,12 @@ On Android 14+, RAM management opens system options rather than closing other ap
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
 
-## v1.4 Beta 1
+## v1.4 Beta 2
+
+- Redesigned launcher icon: rounded blue performance gauge. Adaptive icon on Android 8+; rounded vector fallback on older supported versions. / Nuevo icono de inicio redondeado y adaptativo.
+- All optimization tools, device information, color choices and widgets are retained. / Se conservan todas las funciones anteriores.
+
+## v1.4 Beta 1 (retained features)
 
 - Eight selectable accent colors plus the original palette. The selected color is saved locally and applies to app controls and widget action/text. Widget progress tint follows the accent on Android 12+ and stays neutral on older versions.
 - Color selection uses readable light/dark variants where supported.
