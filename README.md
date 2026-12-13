@@ -4,7 +4,7 @@ Android maintenance, hardware diagnostics and device monitoring. Formerly Galaxy
 
 Mantenimiento, diagnóstico de hardware y monitorización de Android. Antes Galaxy Optimizer. Compatible con dispositivos de distintas marcas que ejecuten Android 6.0 o superior.
 
-**Release candidate 1:** the app keeps the legacy application ID `cl.galaxyoptimizer` to support updates when signing keys match. It is not yet a stable release. The project repository retains its historical URL.
+**Release candidate 2:** the app keeps the legacy application ID `cl.galaxyoptimizer` to support updates when signing keys match. It is not yet a stable release. The project repository retains its historical URL.
 
 **[Changelog / Historial de cambios](CHANGELOG.md)** · **[Releases / Descargas](https://github.com/d3elusionn/Galaxy-Optimizer/releases)**
 
@@ -42,6 +42,12 @@ Estos son ejemplos de equipos que podrían ejecutar el APK si su **versión inst
 On Android 14+, RAM management opens system options rather than closing other apps automatically. On older versions Android may ignore requests to close background processes. Hardware readings, widget behavior and file access depend on the system and manufacturer. See [Android platform restrictions](https://developer.android.com/about/versions/14/behavior-changes-all#kill-background-processes).
 
 En Android 14 o superior, la gestión de RAM abre opciones del sistema en lugar de cerrar otras apps automáticamente. En versiones anteriores Android puede ignorar solicitudes de cierre de procesos. Las lecturas de hardware, los widgets y el acceso a archivos dependen del sistema y fabricante.
+
+## Pulse v1.0 RC 2
+
+- Current profile card in Home, Tools, Profiles, Custom Profile and profile results, with shortcuts to change profiles.
+- Highlight the selected profile in the profile list. Store the last application attempt timestamp and show actual Android brightness, screen timeout, sync and battery saver readings when opening or refreshing the status.
+- The saved profile selection is distinct from actual system settings. No claim of sustained optimization, and no new permissions.
 
 ## Pulse v1.0 RC 1
 
